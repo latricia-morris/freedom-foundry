@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 /* base44-workspace-fonts:start */
 @font-face {
   font-family: 'Adobe Caslon';
@@ -46,9 +46,9 @@
     --chart-4: 10 70% 54%;
     --chart-5: 225 10% 56%;
     --radius: 2px;
-    --font-heading: 'Cormorant Garamond', serif;
+    --font-heading: 'Inter', sans-serif;
     --font-body: 'Urbanist', sans-serif;
-    --font-display: 'Cormorant Garamond', serif;
+    --font-display: 'Inter', sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --request-fire-start: 356 67% 40%;
     --request-fire-end: 18 72% 36%;
