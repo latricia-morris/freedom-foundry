@@ -193,7 +193,7 @@ export default function BrandPersonaQuiz() {
       <header className="relative z-10 shrink-0 border-b border-white/[0.08]">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <img src={`${basePath}/forge-logo.png`} alt="Freedom Foundry" className="h-8 w-8 shrink-0 rounded-lg shadow-[0_0_12px_rgba(217,98,44,0.3)] sm:h-9 sm:w-9" />
+            <img src={`${basePath}/forge-logo.png`} alt="Freedom Foundry" className="h-8 w-8 shrink-0 rounded-lg object-contain shadow-[0_0_12px_rgba(217,98,44,0.3)] sm:h-9 sm:w-9" />
             <div className="min-w-0">
               <p className="truncate font-heading text-sm tracking-[0.14em] text-[#f7f2ea] uppercase sm:text-base">Brand Persona Discovery</p>
               <p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-[#d9622c]">Freedom Foundry</p>

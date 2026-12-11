@@ -100,6 +100,14 @@
     @apply border-border outline-ring/50;
   }
 
+  /* Images never stretch: they keep their own proportions inside whatever
+     frame holds them and crop to fill it instead. Any element that needs the
+     whole picture visible opts out with object-contain. */
+  img {
+    object-fit: cover;
+    object-position: center;
+  }
+
   body {
     background: linear-gradient(131deg, #0c0d10 0%, #131418 45%, #191b20 100%);
     background-attachment: fixed;
