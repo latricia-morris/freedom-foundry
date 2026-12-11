@@ -116,6 +116,7 @@ import BrandTeam from './pages/BrandTeam';
 import LearnLibrary from './pages/learn/LearnLibrary';
 import LearnOffering from './pages/learn/LearnOffering';
 import LearnLesson from './pages/learn/LearnLesson';
+import PresentationView from './pages/learn/PresentationView';
 import AdminLearn from './pages/admin/learn/AdminLearn';
 import AdminLearnEditor from './pages/admin/learn/AdminLearnEditor';
 import CrmPipeline from './pages/admin/crm/CrmPipeline';
@@ -185,6 +186,7 @@ const AuthenticatedApp = () => {
             <Route path="clients/:clientId/guidelines" element={<IgniteGuidelinesPage />} />
           </Route>
         </Route>
+        <Route path="/present/:offeringId" element={<PresentationView />} />
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/learn" element={<LearnLibrary />} />
