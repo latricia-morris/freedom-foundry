@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 const DOT = { published: 'bg-emerald-400', draft: 'bg-muted-foreground/50', archived: 'bg-destructive' };
 const ADD = 'inline-flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground';
@@ -11,8 +11,8 @@ function Row({ item, active, indent, onSelect, onMove, first, last }) {
         <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${DOT[item.status] || DOT.draft}`} title={item.status} />
         <span className="truncate">{item.title}</span>
       </button>
-      <button type="button" aria-label="Move up" disabled={first} onClick={() => onMove(-1)} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20"><ChevronUp className="h-3.5 w-3.5" /></button>
-      <button type="button" aria-label="Move down" disabled={last} onClick={() => onMove(1)} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20"><ChevronDown className="h-3.5 w-3.5" /></button>
+      <button type="button" aria-label="Move up" disabled={first} onClick={() => onMove(-1)} className="px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-20">Up</button>
+      <button type="button" aria-label="Move down" disabled={last} onClick={() => onMove(1)} className="px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-20">Down</button>
     </div>
   );
 }

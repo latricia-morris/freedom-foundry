@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, FileDown, Link2 } from 'lucide-react';
+import { FileDown, Link2 } from 'lucide-react';
 import { embedSrc, videoEmbedUrl } from '@/lib/learn';
 
 const FRAME = 'aspect-video w-full overflow-hidden border border-border bg-background';
@@ -43,7 +43,6 @@ export function ResourceList({ title = 'Resources', items }) {
               <a href={r.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-accent/40">
                 <Icon className="h-4 w-4 flex-shrink-0 text-primary" strokeWidth={1.5} />
                 <span className="min-w-0 flex-1 truncate text-sm text-foreground">{r.title}</span>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-foreground" />
               </a>
             </li>
           );

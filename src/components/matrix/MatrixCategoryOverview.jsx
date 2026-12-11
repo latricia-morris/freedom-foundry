@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { MATRIX_PARENT_CATEGORIES, categoryAnchor, CATEGORY_REVIEW_LENS } from '@/lib/matrixCategories';
 import { DIRECTION_LABELS, EFFORT_LABELS, EVIDENCE_LABELS } from '@/lib/matrix';
 import CategoryIcon from './categoryIcons';
@@ -47,10 +46,6 @@ function Card({ category, channels }) {
       className="bh-card bh-card-hover group relative flex scroll-mt-[140px] flex-col p-5 lg:scroll-mt-[180px]"
       aria-label={`${category.name} section`}
     >
-      <ArrowUpRight
-        className="hover-icon-warm absolute right-4 top-4 h-4 w-4 text-muted-foreground/50 transition-colors"
-        aria-hidden="true"
-      />
       <div className="flex items-center gap-3 pr-6">
         <CategoryIcon iconKey={category.key} size="sm" />
         <h3 className="truncate font-heading text-lg font-light leading-tight text-foreground sm:text-xl">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, FileDown, GraduationCap } from 'lucide-react';
+import { BookOpen, FileDown, GraduationCap } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { kindLabel, priceLabel } from '@/lib/learn';
 
@@ -36,7 +36,7 @@ export default function OfferingCard({ offering }) {
           )}
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{o.has_access ? 'In your library' : priceLabel(o)}</span>
-            <span className="link-warm inline-flex items-center gap-1">{o.kind === 'resource' ? 'Open' : o.has_access ? 'Continue' : 'View'} <ArrowUpRight className="h-3.5 w-3.5 text-primary" /></span>
+            <span className="link-warm inline-flex items-center gap-1">{o.kind === 'resource' ? 'Open' : o.has_access ? 'Continue' : 'View'}</span>
           </div>
         </div>
       </div>

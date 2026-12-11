@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { fmtDate } from '@/lib/proposalFormat';
-import { ArrowUpRight, ClipboardSignature } from 'lucide-react';
+import { ClipboardSignature } from 'lucide-react';
 import { usePortalBrand } from '@/hooks/usePortalBrand';
 
 const PILL_STYLES = {
@@ -78,7 +78,7 @@ export default function PortalProposals() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#8a482d] hover:opacity-80 transition-opacity"
                 >
-                  View <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  View
                 </a>
               )}
             </div>

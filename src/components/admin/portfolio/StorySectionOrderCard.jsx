@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { STORY_SECTIONS } from '@/lib/portfolioData';
 
 /** Manual override of the story-section order used by the public case study. */
@@ -46,19 +46,19 @@ export default function StorySectionOrderCard({ form, onChange }) {
               type="button"
               onClick={() => move(index, 'up')}
               disabled={index === 0}
-              className="rounded-sm p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
               aria-label={`Move ${section.label} up`}
+              className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-30"
             >
-              <ChevronUp className="h-4 w-4" />
+              Up
             </button>
             <button
               type="button"
               onClick={() => move(index, 'down')}
               disabled={index === rows.length - 1}
-              className="rounded-sm p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
               aria-label={`Move ${section.label} down`}
+              className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-30"
             >
-              <ChevronDown className="h-4 w-4" />
+              Down
             </button>
           </li>
         ))}

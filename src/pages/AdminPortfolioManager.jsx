@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDown, ArrowUp, Copy, Eye, EyeOff, Pencil, Plus, Sparkles, Star, Trash2,
+  Copy, Eye, EyeOff, Pencil, Plus, Sparkles, Star, Trash2,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { displayYear, uniqueSlug } from '@/lib/portfolioData';
@@ -151,8 +151,8 @@ export default function AdminPortfolioManager() {
           {projects.map((project) => (
             <div key={project.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="flex shrink-0 flex-col">
-                <button type="button" onClick={() => move(project, 'up')} className="rounded-sm p-0.5 text-muted-foreground/60 hover:text-foreground" aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => move(project, 'down')} className="rounded-sm p-0.5 text-muted-foreground/60 hover:text-foreground" aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => move(project, 'up')} className="px-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/60 hover:text-foreground" aria-label="Move up">Up</button>
+                <button type="button" onClick={() => move(project, 'down')} className="px-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/60 hover:text-foreground" aria-label="Move down">Down</button>
               </div>
               <button
                 type="button"

@@ -76,7 +76,7 @@ export default function MatrixStickyNav({ items }) {
           onClick={() => go('mx-overview')}
           className="text-warm shrink-0 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-primary/10"
         >
-          ↑ Overview
+          Overview
         </button>
       </div>
     </nav>

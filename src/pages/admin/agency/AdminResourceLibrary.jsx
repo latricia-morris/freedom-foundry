@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 const CATEGORIES = ['SOPs & Process', 'Templates & Boilerplate', 'Reference & Research', 'Tools & Software', 'Contracts & Legal', 'Other'];
@@ -194,9 +194,9 @@ export default function AdminResourceLibrary() {
                         onClick={() => open(r)}
                         disabled={openingId === r.id}
                         aria-label={`Open ${r.title}`}
-                        className="rounded-sm p-1 text-muted-foreground/60 transition-colors hover:text-primary disabled:opacity-40"
+                        className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary disabled:opacity-40"
                       >
-                        <ArrowUpRight className="h-4 w-4" />
+                        Open
                       </button>
                       <button
                         type="button"

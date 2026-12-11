@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, FilePlus2, Upload } from 'lucide-react';
+import { FilePlus2, Upload } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { COMPONENTS, COMPONENT_LABELS, STATUS_LABELS, fmtDate } from '@/lib/brandHealth';
@@ -82,7 +82,7 @@ export default function AdminBrandHealth() {
             to="/admin/agency/visibility"
             className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
           >
-            <ArrowUpRight className="h-4 w-4" /> Brand health index reports
+            Brand health index reports
           </Link>
           <Link to="/admin/brand-health/intake?type=website_discoverability" className="btn-forge inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold uppercase tracking-widest">
             <Upload className="h-4 w-4" /> Load a report
@@ -184,7 +184,7 @@ export default function AdminBrandHealth() {
                       to={`/admin/brand-health/${a.id}`}
                       className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                     >
-                      <ArrowUpRight className="h-3.5 w-3.5" /> Open
+                      Open
                     </Link>
                   </td>
                 </tr>

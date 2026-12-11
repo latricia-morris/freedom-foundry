@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { centsFromInput, inputFromCents } from '@/lib/agency';
 
@@ -167,8 +167,8 @@ export default function LineItemsEditor({ proposalId, items, onReload }) {
                   <span className="rounded-sm border border-primary/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">{item.tier_group}</span>
                 )}
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => move(item, 'up')} className="rounded-sm p-1.5 text-muted-foreground hover:text-foreground" aria-label="Move up"><ChevronUp className="h-4 w-4" /></button>
-                  <button type="button" onClick={() => move(item, 'down')} className="rounded-sm p-1.5 text-muted-foreground hover:text-foreground" aria-label="Move down"><ChevronDown className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => move(item, 'up')} className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground" aria-label="Move up">Up</button>
+                  <button type="button" onClick={() => move(item, 'down')} className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground" aria-label="Move down">Down</button>
                   <button type="button" onClick={() => remove(item)} className="rounded-sm p-1.5 text-muted-foreground hover:text-destructive" aria-label="Delete item"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>

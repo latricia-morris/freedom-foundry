@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import EditableCell from './EditableCell';
 import { PAYMENT_OPS_LABELS } from '@/lib/agency';
 
@@ -54,8 +54,8 @@ export default function ProjectsTable({
               </td>
               <td className="min-w-52 px-3 py-2">
                 <div className="flex items-center gap-1.5">
-                  <Link to={`/admin/agency/projects/${p.id}`} className="rounded-sm p-0.5 text-muted-foreground/60 transition-colors hover:text-primary" aria-label={`Open ${p.name}`}>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  <Link to={`/admin/agency/projects/${p.id}`} className="rounded-sm px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary" aria-label={`Open ${p.name}`}>
+                    Open
                   </Link>
                   <div className="min-w-0 flex-1">
                     <EditableCell value={p.name} placeholder="Untitled" onCommit={(v) => onCellCommit(p, 'name', v)} className="text-sm text-foreground" />

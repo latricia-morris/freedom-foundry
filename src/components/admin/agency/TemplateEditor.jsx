@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Plus, Save, Trash2, X } from 'lucide-react';
+import { Plus, Save, Trash2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { WORK_TYPES } from '@/lib/portfolioData';
@@ -137,18 +137,18 @@ export default function TemplateEditor({ template, onClose, onSaved }) {
                 aria-label="Move phase up"
                 disabled={phaseIndex === 0}
                 onClick={() => movePhase(phaseIndex, -1)}
-                className="rounded-sm border border-border p-1.5 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+                className="rounded-sm border border-border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
               >
-                <ChevronUp className="h-4 w-4" />
+                Up
               </button>
               <button
                 type="button"
                 aria-label="Move phase down"
                 disabled={phaseIndex === draft.phases.length - 1}
                 onClick={() => movePhase(phaseIndex, 1)}
-                className="rounded-sm border border-border p-1.5 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+                className="rounded-sm border border-border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
               >
-                <ChevronDown className="h-4 w-4" />
+                Down
               </button>
               <button
                 type="button"

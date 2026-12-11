@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
 
 /**
  * Sort, client filter, and active-only controls for agency list views.
@@ -24,9 +23,9 @@ export default function ListToolbar({ sortOptions, value, onChange, clients = []
           aria-label={value.sortDir === 'asc' ? 'Switch to descending order' : 'Switch to ascending order'}
           title={value.sortDir === 'asc' ? 'Ascending' : 'Descending'}
           onClick={() => onChange({ sortDir: value.sortDir === 'asc' ? 'desc' : 'asc' })}
-          className="rounded-md border border-border p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          className="rounded-md border border-border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
         >
-          {value.sortDir === 'asc' ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
+          {value.sortDir === 'asc' ? 'Asc' : 'Desc'}
         </button>
       </label>
 

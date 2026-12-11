@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 
 /** Editable list of short text entries: add, rewrite, reorder, remove. */
 export default function EditableList({ items, onChange, placeholder, addLabel = 'Add entry' }) {
@@ -29,11 +29,11 @@ export default function EditableList({ items, onChange, placeholder, addLabel = 
             onChange={(e) => update(i, e.target.value)}
           />
           <div className="mt-1 flex flex-col gap-0.5">
-            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-25" aria-label="Move up">
-              <ArrowUp className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-25" aria-label="Move up">
+              Up
             </button>
-            <button type="button" onClick={() => move(i, 1)} disabled={i === list.length - 1} className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-25" aria-label="Move down">
-              <ArrowDown className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => move(i, 1)} disabled={i === list.length - 1} className="px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-25" aria-label="Move down">
+              Down
             </button>
           </div>
           <button type="button" onClick={() => remove(i)} className="mt-1.5 text-muted-foreground transition-colors hover:text-destructive" aria-label="Remove entry">

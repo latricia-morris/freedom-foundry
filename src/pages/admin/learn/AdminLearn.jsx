@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, FileDown, GraduationCap } from 'lucide-react';
+import { BookOpen, FileDown, GraduationCap } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { priceLabel, STATUS_LABELS } from '@/lib/learn';
 
@@ -79,7 +79,7 @@ export default function AdminLearn() {
                   <td className="px-5 py-3 text-sm text-muted-foreground">{members[o.id] || 0}</td>
                   <td className="px-5 py-3 text-right">
                     <Link to={`/admin/learn/${o.id}`} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground hover:border-primary/40 hover:text-foreground">
-                      <ArrowUpRight className="h-3.5 w-3.5" /> Open
+                      Open
                     </Link>
                   </td>
                 </tr>

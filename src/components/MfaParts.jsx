@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, Copy, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, Copy, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
@@ -136,7 +136,7 @@ function DialCodePicker({ value, onChange }) {
         <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label="Country code"
           className="h-10 w-[100px] justify-between px-2.5 font-normal shadow-none">
           {value}
-          <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
+          <ChevronDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[140px] p-0" align="start" side="bottom" avoidCollisions={false}>

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Lock, Plus, Trash2 } from 'lucide-react';
+import { Lock, Plus, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Image } from '@/components/ui/image';
 import BulkAssetUpload from '@/components/admin/portfolio/BulkAssetUpload';
@@ -191,8 +191,8 @@ export default function PortfolioAssetManager({ project, assets, onReload, onCha
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => moveAsset(asset, 'up')} className="rounded-sm p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Move up"><ChevronUp className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => moveAsset(asset, 'down')} className="rounded-sm p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Move down"><ChevronDown className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => moveAsset(asset, 'up')} className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Move up">Up</button>
+                    <button type="button" onClick={() => moveAsset(asset, 'down')} className="rounded-sm px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Move down">Down</button>
                     <button type="button" onClick={() => setExpanded(expanded === asset.id ? null : asset.id)} className="rounded-sm px-2 py-1 text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
                       {expanded === asset.id ? 'Close' : 'Edit'}
                     </button>
