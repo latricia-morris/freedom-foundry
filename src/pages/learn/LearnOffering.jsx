@@ -69,7 +69,7 @@ export default function LearnOffering() {
             )}
           </div>
         </div>
-        {o.thumbnail_url && <Image src={o.thumbnail_url} alt="" className="aspect-[4/3] w-full border border-border object-cover object-center" />}
+        {o.thumbnail_url && <Image src={o.thumbnail_url} alt="" className="aspect-[3/4] w-full border border-border object-cover object-center" />}
       </header>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
