@@ -7,7 +7,7 @@ import WorkbookProgressCard from '@/components/dashboard/WorkbookProgressCard';
 import ActivityCard from '@/components/dashboard/ActivityCard';
 import BrandHealthRequestCard from '@/components/brandAudit/AuditDashboardCard';
 
-const EMBER_LOOP = 'https://media.base44.com/videos/public/6a6982f0647238bf2b5d67bf/8d01159f7_rising-golden-embers-on-black-background-2025-12-17-19-25-08-utc.mp4';
+const EMBER_LOOP = 'https://base44.app/api/apps/6a6982f0647238bf2b5d67bf/files/mp/public/6a6982f0647238bf2b5d67bf/b2772dfa0cf5f771b438cea30a823ed0_embers.mp4';
 
 export default function Dashboard() {
   return (
