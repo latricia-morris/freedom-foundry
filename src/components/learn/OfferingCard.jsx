@@ -11,7 +11,7 @@ export default function OfferingCard({ offering }) {
   const pct = o.lesson_count ? Math.round(((o.completed_count || 0) / o.lesson_count) * 100) : 0;
 
   return (
-    <Link to={`/learn/${o.id}`} className="group flex flex-col overflow-hidden border border-border bg-card transition-transform duration-500 hover:-translate-y-1">
+    <Link to={`/learn/${o.id}`} className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-transform duration-500 hover:-translate-y-1">
       <div className="relative aspect-[3/4] overflow-hidden">
         {o.thumbnail_url ? (
           <Image src={o.thumbnail_url} alt="" className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />

@@ -24,10 +24,10 @@ export default function LearnLibrary() {
         <p className="mt-4 text-muted-foreground">Courses, books and resources from The Brand Revivalist, with audio and worksheets built in.</p>
       </header>
 
-      <div role="tablist" aria-label="Filter library" className="mb-8 flex gap-6 border-b border-border">
+      <div role="tablist" aria-label="Filter library" className="mb-8 flex gap-2 border-b border-border">
         {TABS.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 pb-3 text-xs font-semibold uppercase tracking-[0.2em] transition-colors ${tab === key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+            className={`-mb-px border-b-2 px-4 pb-3 text-xs font-semibold uppercase tracking-[0.2em] transition-colors ${tab === key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
             {label}
           </button>
         ))}
