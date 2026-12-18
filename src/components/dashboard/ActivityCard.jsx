@@ -6,7 +6,7 @@ export default function ActivityCard({ activities = [] }) {
   const items = activities;
 
   return (
-    <div className="dash-editorial-block h-full">
+    <div className="dash-editorial-block dash-glass h-full">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <ActivityIcon className="w-4 h-4" style={{ stroke: 'url(#warmGradient)' }} strokeWidth={1.5} />

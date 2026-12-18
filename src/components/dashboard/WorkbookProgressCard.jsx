@@ -63,7 +63,7 @@ export default function WorkbookProgressCard() {
 
   if (!isBpmUnlocked) {
     return (
-      <div className="dash-editorial-block h-full">
+      <div className="dash-editorial-block dash-glass h-full">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-4 h-4" style={{ stroke: 'url(#warmGradient)' }} strokeWidth={1.5} />
           <h3 className="font-heading text-lg">Brand Power Moves</h3>
@@ -79,7 +79,7 @@ export default function WorkbookProgressCard() {
             </p>
             <Link
               to="/workbooks"
-              className="btn-forge inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs uppercase tracking-widest">
+              className="btn-forge inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] text-xs uppercase tracking-widest">
               
               <Lock className="w-4 h-4" /> Unlock With Book Code
             </Link>
@@ -91,7 +91,7 @@ export default function WorkbookProgressCard() {
   }
 
   return (
-    <div className="dash-editorial-block h-full">
+    <div className="dash-editorial-block dash-glass h-full">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4" style={{ stroke: 'url(#warmGradient)' }} strokeWidth={1.5} />

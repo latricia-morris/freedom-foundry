@@ -49,7 +49,7 @@ export default function BrandUpCard() {
   if (prompts.length === 0) return null;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-card border border-border p-8 lg:p-10 h-full flex flex-col forged-panel">
+    <div className="dash-glass overflow-hidden p-8 lg:p-10 h-full flex flex-col">
       <div className="absolute -top-20 -right-20 w-64 h-64 ember-glow-bg opacity-40" />
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-6">
@@ -77,7 +77,7 @@ export default function BrandUpCard() {
             <div className="flex items-center gap-3">
               <button
               onClick={handleShuffle}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-xs uppercase tracking-widest text-muted-foreground/80 hover:text-foreground hover:border-muted-foreground/40 transition-colors">
+              className="flex items-center gap-2 px-4 py-2.5 rounded-[8px] border border-border text-xs uppercase tracking-widest text-muted-foreground/80 hover:text-foreground hover:border-muted-foreground/40 transition-colors">
               
                 <Shuffle className="w-4 h-4" /> Shuffle
               </button>
@@ -85,7 +85,7 @@ export default function BrandUpCard() {
             <button
               onClick={handleSave}
               disabled={saving || !response.trim()}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs uppercase tracking-widest text-white disabled:opacity-30"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-[8px] text-xs uppercase tracking-widest text-white disabled:opacity-30"
               style={{ background: 'linear-gradient(131deg, #e2662c, #9f1f28)' }}>
               
                   <Save className="w-4 h-4" /> {saved ? 'Saved!' : saving ? 'Saving...' : 'Save Response'}

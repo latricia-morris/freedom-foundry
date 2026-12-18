@@ -29,7 +29,7 @@ export default function AuditDashboardCard() {
   const r = data?.request;
   const ready = !!data && (r?.status === 'released' || (!r && !!data.legacy_released));
   const notice = useReportNotice(ready ? (r?.id || `legacy-${data.brand.key}`) : null);
-  const shell = 'dashboard-card project-request relative rounded-[7px] p-6 sm:p-8';
+  const shell = 'dash-glass project-request relative p-6 sm:p-8';
   if (isPending) return <div className={`${shell} min-h-[220px] text-sm text-muted-foreground`} role="status">Checking your Brand Health Index…</div>;
   if (error) return <div className={shell} role="alert"><p className="text-sm">Your Brand Health status could not be loaded. <button className="underline" onClick={() => refetch()}>Try again</button></p></div>;
   const c = cardCopy(data);

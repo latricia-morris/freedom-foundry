@@ -49,7 +49,7 @@ export default function SetupProgressCard() {
   const allComplete = completedTasks === SETUP_TASKS.length;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-card border border-border p-6 lg:p-8 h-full flex flex-col forged-panel">
+    <div className="dash-glass overflow-hidden p-6 lg:p-8 h-full flex flex-col">
       <div className="absolute -bottom-20 -left-20 w-64 h-64 ember-glow-bg opacity-30" />
       <div className="relative z-10 flex flex-col items-center gap-5 flex-1">
         <div className="flex-shrink-0">
@@ -67,7 +67,7 @@ export default function SetupProgressCard() {
               </p>
               <Link
                 to={nextTask.path}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs uppercase tracking-widest text-white"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] text-xs uppercase tracking-widest text-white"
                 style={{ background: 'linear-gradient(131deg, #e2662c, #9f1f28)' }}
               >
                 {nextTask.progress > 0 ? 'Continue' : 'Start'} <ArrowRight className="w-4 h-4" />
