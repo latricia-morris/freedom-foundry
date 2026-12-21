@@ -9,10 +9,10 @@ export default function ServiceChoices({ options, selected, onChange, label = 'W
       {options.map((service) => {
         const checked = selected.includes(service);
         return <button key={service} type="button" role="checkbox" aria-checked={checked}
-          className="request-choice flex min-h-12 items-center gap-3 px-3 py-3 text-left text-sm font-medium"
-          onClick={() => onChange(checked ? selected.filter((item) => item !== service) : [...selected, service])}>
+        className="request-choice flex min-h-12 items-center gap-3 px-3 py-3 text-left text-sm font-medium"
+        onClick={() => onChange(checked ? selected.filter((item) => item !== service) : [...selected, service])}>
           <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border border-current" aria-hidden="true">{checked && <Check className="h-3.5 w-3.5" />}</span>
-          <span className="min-w-0">{service}</span>
+          <span className="min-w-0 [font-family:'Inter',_sans-serif] font-light">{service}</span>
         </button>;
       })}
     </div>
