@@ -8,6 +8,56 @@ function cleanCanvaTitle(value) {
   return title.trim();
 }
 
+// Titles a page falls back to when the real design name is not public.
+const GENERIC_TITLES = /^(canva|canva design|canva designs|check out this canva design|canva: design|untitled design|design|login|home|view)$/i;
+
+const looksLikeUrl = (value) => /^https?:\/\//i.test(String(value || '').trim());
+
+/**
+ * A link's address and name, tolerating records saved the wrong way round
+ * (the address in the name field and the name in the address field).
+ */
+export function linkFields(link) {
+  const title = String(link?.title || '').trim();
+  const url = String(link?.url || '').trim();
+  if (!looksLikeUrl(url) && looksLikeUrl(title)) return { url: title, title: url };
+  return { url, title };
+}
+
+/** True when a stored title says nothing about the actual file. */
+export function isGenericTitle(value) {
+  const title = cleanCanvaTitle(value || '');
+  return !title || GENERIC_TITLES.test(title);
+}
+
+function readableSlug(pathname) {
+  const segments = (pathname || '').split('/').filter(Boolean).reverse();
+  for (const segment of segments) {
+    let value = segment;
+    try { value = decodeURIComponent(segment); } catch { /* keep raw */ }
+    value = value.replace(/\.[a-z0-9]{1,5}$/i, '');
+    const words = value
+      .split(/[-_+ ]+/)
+      .filter((word) => /[a-z]{2,}/i.test(word) && !/^(?=.*\d)(?=.*[A-Z])[A-Za-z0-9]{8,}$/.test(word));
+    if (words.length < 2) continue;
+    return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }
+  return '';
+}
+
+/**
+ * The name a link shows: the file's own title when it has a real one, else a
+ * readable name derived from the URL, so a raw address is never on screen.
+ */
+export function linkDisplayName(url, title) {
+  if (!isGenericTitle(title)) return cleanCanvaTitle(title);
+  try {
+    const slug = readableSlug(new URL(url).pathname);
+    if (slug) return slug;
+  } catch { /* not a URL */ }
+  return /canva\./i.test(url || '') ? 'Canva design' : linkSourceLabel(url);
+}
+
 function pickPreviewImage(source) {
   // Prefer the public CDN preview (loads anywhere), then og:image.
   const pub = source.match(/https:\/\/media-public\.canva\.com\/[^"'\s<>]+?\/screen_2x\.jpg/i)

@@ -65,7 +65,7 @@ export default function BrandAssets() {
 
       </div>
 
-      <ClientDriveFolder brandId={brand?.id} />
+      <ClientDriveFolder brand={brand} />
       <LinkedAssetsGrid user={user} brandLinks={links} />
 
       {/* Upload + Filter */}

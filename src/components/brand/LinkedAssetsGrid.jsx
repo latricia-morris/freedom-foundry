@@ -1,56 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { resolveLinkMeta } from '@/lib/assetLinks';
-import { Image } from '@/components/ui/image';
+import { isGenericTitle, linkDisplayName, linkFields, linkSourceLabel, resolveLinkMeta } from '@/lib/assetLinks';
 
 function LinkTile({ link }) {
-  const [meta, setMeta] = useState(null);
-  const preview = link.preview_url || meta?.image || '';
-  const title = link.title || meta?.title || '';
+  const fields = linkFields(link);
+  const [title, setTitle] = useState(fields.title);
+  const name = linkDisplayName(fields.url, title);
+  const source = linkSourceLabel(fields.url);
 
-  // Links saved before previews were supported resolve their metadata the
-  // first time they are shown, then persist it so later visits are instant.
+  // A link saved without its own name resolves it the first time it is shown,
+  // then keeps it so later visits are instant. Canva links stay plain links:
+  // their page cannot be previewed reliably, so no image is drawn.
   useEffect(() => {
-    if (preview || !/canva\./i.test(link.url)) return undefined;
+    if (!isGenericTitle(fields.title)) return undefined;
     let active = true;
-    resolveLinkMeta(link.url)
+    resolveLinkMeta(fields.url)
       .then((data) => {
-        if (!active || (!data.title && !data.image)) return;
-        setMeta(data);
-        const update = {};
-        if (!link.title && data.title) update.title = data.title;
-        if (!link.preview_url && data.image) update.preview_url = data.image;
-        if (Object.keys(update).length) {
-          base44.entities.ClientAssetLink.update(link.id, update).catch(() => {});
-        }
+        if (!active || isGenericTitle(data.title)) return;
+        setTitle(data.title);
+        base44.entities.ClientAssetLink.update(link.id, { title: data.title }).catch(() => {});
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [link.id, link.title, link.preview_url, link.url, preview]);
+  }, [link.id, fields.title, fields.url]);
 
   return (
     <a
-      href={link.url}
+      href={fields.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40"
+      className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/40"
     >
-      {preview ? (
-        <div className="aspect-video w-full overflow-hidden">
-          <Image src={preview} alt={title || 'Asset preview'} className="h-full w-full" fittingType="fill" />
-        </div>
-      ) : null}
-      <div className="px-4 py-3">
-        <p className="truncate text-sm font-medium text-foreground">{title || 'Open asset'}</p>
-      </div>
+      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {source.slice(0, 2)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{source}</span>
+      </span>
+      <span className="link-warm flex-shrink-0">Open</span>
     </a>
   );
 }
 
 /**
  * Client-facing "Linked Assets" section: Canva designs and other external
- * links saved by the agency, shown apart from Drive-browsed files. Each tile
- * shows the design's own preview image and original title.
+ * links saved by the agency, shown apart from Drive-browsed files.
  */
 export default function LinkedAssetsGrid({ user, brandLinks }) {
   const [ownLinks, setLinks] = useState(null);
@@ -79,15 +74,15 @@ export default function LinkedAssetsGrid({ user, brandLinks }) {
     <section className="mb-10">
       <h2 className="mb-4 font-heading text-xl text-foreground">Linked Assets</h2>
       {links === null ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-sm text-muted-foreground/70">Loading linked assets&hellip;</p>
         </div>
       ) : links.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-sm text-muted-foreground/70">No linked assets yet. Canva designs and other links your brand team saves will appear here.</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {links.map((link) => <LinkTile key={link.id} link={link} />)}
         </div>
       )}

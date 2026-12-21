@@ -7,6 +7,7 @@ import { Spinner, Panel, Empty } from '@/components/crm/CrmUi';
 import ClientProjectCard from '@/components/crm/client/ClientProjectCard';
 import ClientInvoiceList from '@/components/crm/client/ClientInvoiceList';
 import MessageThread from '@/components/crm/messages/MessageThread';
+import ClientDriveFolder from '@/components/brand/ClientDriveFolder';
 import { usePortalBrand } from '@/hooks/usePortalBrand';
 
 export default function ClientWorkspace() {
@@ -43,6 +44,8 @@ export default function ClientWorkspace() {
           </Link>
         )}
       </div>
+
+      <ClientDriveFolder brand={brand} />
 
       {clients.length === 0 ? (
         <div className="dashboard-card p-8 text-center">

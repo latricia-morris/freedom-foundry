@@ -1,4 +1,5 @@
 import { Image } from '@/components/ui/image';
+import { linkDisplayName, linkFields } from '@/lib/assetLinks';
 
 /**
  * Linked assets on a shared brand kit: Canva designs and other external links
@@ -11,12 +12,14 @@ export default function PublicLinkedAssets({ links }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {items.map((item, index) => {
+        const fields = linkFields(item);
         let href = null;
         try {
-          const url = new URL(item.url.includes('://') ? item.url : `https://${item.url}`);
+          const url = new URL(fields.url.includes('://') ? fields.url : `https://${fields.url}`);
           href = ['http:', 'https:'].includes(url.protocol) ? url.href : null;
         } catch { href = null; }
         if (!href) return null;
+        const preview = /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(item.preview_url || '') ? item.preview_url : '';
         return (
           <a
             key={item.id || `link-${index}`}
@@ -25,13 +28,13 @@ export default function PublicLinkedAssets({ links }) {
             rel="noopener noreferrer"
             className="overflow-hidden rounded-xl border border-[#3b3028]/12 bg-white transition-colors hover:border-[#9a6242]/40"
           >
-            {item.preview_url ? (
+            {preview ? (
               <div className="aspect-video w-full overflow-hidden">
-                <Image src={item.preview_url} alt={item.title || 'Linked asset'} fittingType="fill" className="h-full w-full" />
+                <Image src={preview} alt={fields.title || 'Linked asset'} fittingType="fill" className="h-full w-full" />
               </div>
             ) : null}
             <span className="block truncate px-4 py-3 text-sm font-semibold text-[#29221e]">
-              {item.title || 'Open asset'}
+              {linkDisplayName(href, fields.title)}
             </span>
           </a>
         );

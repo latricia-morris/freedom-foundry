@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { resolvePortalUser } from '@/lib/clientPortalData';
-import { resolveLinkMeta } from '@/lib/assetLinks';
+import { isGenericTitle, linkDisplayName, resolveLinkMeta } from '@/lib/assetLinks';
 
 /** Reads a link's own title and preview image. */
 async function canvaMeta(url) {
@@ -53,7 +53,7 @@ export default function LinkedAssetsCard({ client }) {
       const data = await canvaMeta(url);
       if (data.title || data.image) {
         setMeta(data);
-        setForm((prev) => (prev.title.trim() ? prev : { ...prev, title: data.title || '' }));
+        setForm((prev) => (prev.title.trim() || isGenericTitle(data.title) ? prev : { ...prev, title: data.title }));
       }
     }, 600);
     return () => clearTimeout(timer);
@@ -66,11 +66,13 @@ export default function LinkedAssetsCard({ client }) {
     if (!target) { setError('This client needs a contact email before links can be attached.'); return; }
     let title = form.title.trim();
     let preview_url = meta?.image || '';
-    if (!title || !preview_url) {
+    if (isGenericTitle(title) || !preview_url) {
       const data = await canvaMeta(form.url.trim());
-      if (!title) title = data.title || '';
+      if (isGenericTitle(title)) title = data.title || '';
       if (!preview_url) preview_url = data.image || '';
     }
+    // Every link keeps a readable name even when the source hides its own.
+    title = linkDisplayName(form.url.trim(), title);
     setBusy(true); setError('');
     try {
       if (editingId && editingId !== '__new__') {
