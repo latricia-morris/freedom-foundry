@@ -3,7 +3,8 @@ import { memberBrands } from '../../shared/portal/memberBrands.ts';
 
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const LIST_FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime)';
+const LIST_FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime,thumbnailLink)';
+const MAX_THUMB_BYTES = 2 * 1024 * 1024;
 
 async function getDriveToken(base44) {
   const { accessToken } = await base44.asServiceRole.connectors.getConnection('googledrive');
@@ -54,7 +55,28 @@ function mapDriveItem(item) {
     isFolder: item.mimeType === 'application/vnd.google-apps.folder',
     size: item.size ? Number(item.size) : 0,
     modifiedTime: item.modifiedTime || '',
+    hasThumb: Boolean(item.thumbnailLink),
   };
+}
+
+function toBase64(bytes) {
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/** Whether a member may see a file that sits inside one of their shared folders. */
+async function fileAllowedForMember(base44, user, token, meta) {
+  if (user.role === 'admin') return true;
+  const roots = await memberFolderRoots(base44, user);
+  if (!roots.length) return false;
+  for (const parent of meta.parents || []) {
+    if (roots.includes(parent) || (await descendsFromRoot(token, parent, roots))) return true;
+  }
+  return false;
 }
 
 export default async function(req) {
@@ -147,16 +169,38 @@ export default async function(req) {
         `${DRIVE_API}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`
       );
       const buffer = await mediaResponse.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      let binary = '';
-      const chunkSize = 8192;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-      }
-      const dataUrl = `data:${meta.mimeType || 'application/octet-stream'};base64,${btoa(binary)}`;
+      const dataUrl = `data:${meta.mimeType || 'application/octet-stream'};base64,${toBase64(new Uint8Array(buffer))}`;
       return Response.json({
         file: { id: meta.id, name: meta.name, mimeType: meta.mimeType, size: meta.size, dataUrl },
       });
+    }
+
+    // A file's own preview picture, fetched with the connection's credentials
+    // (Drive thumbnail links are not public) and handed back inline.
+    if (action === 'thumb') {
+      const fileId = body.fileId || '';
+      if (!fileId) return Response.json({ error: 'Missing file id.' }, { status: 400 });
+      const metaResponse = await driveFetch(
+        token,
+        `${DRIVE_API}/files/${encodeURIComponent(fileId)}?fields=id,thumbnailLink,parents&supportsAllDrives=true`
+      );
+      const meta = await metaResponse.json();
+
+      if (!(await fileAllowedForMember(base44, user, token, meta))) {
+        return Response.json({ error: 'This file is not part of your shared brand files.' }, { status: 403 });
+      }
+      if (!meta.thumbnailLink) return Response.json({ thumb: '' });
+
+      const thumbResponse = await fetch(meta.thumbnailLink, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!thumbResponse.ok) return Response.json({ thumb: '' });
+
+      const buffer = await thumbResponse.arrayBuffer();
+      if (buffer.byteLength > MAX_THUMB_BYTES) return Response.json({ thumb: '' });
+      const type = thumbResponse.headers.get('content-type') || 'image/jpeg';
+      return Response.json({ thumb: `data:${type};base64,${toBase64(new Uint8Array(buffer))}` });
     }
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 });

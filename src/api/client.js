@@ -540,6 +540,10 @@ export const drive = {
     const response = await base44.functions.invoke('drive-browse', { action: 'file', fileId });
     return response?.data ?? response;
   },
+  async getThumb(fileId) {
+    const response = await base44.functions.invoke('drive-browse', { action: 'thumb', fileId });
+    return response?.data ?? response;
+  },
 };
 
 // ─── Contact form submissions ────────────────────────────────────────────────

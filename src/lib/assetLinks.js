@@ -13,6 +13,11 @@ const GENERIC_TITLES = /^(canva|canva design|canva designs|check out this canva 
 
 const looksLikeUrl = (value) => /^https?:\/\//i.test(String(value || '').trim());
 
+/** True when a value can actually be drawn as a picture. */
+export function isImageUrl(value) {
+  return /^https?:\/\/\S+\.(jpg|jpeg|png|webp|gif|avif)(\?|#|$)/i.test(String(value || '').trim());
+}
+
 /**
  * A link's address and name, tolerating records saved the wrong way round
  * (the address in the name field and the name in the address field).
@@ -58,6 +63,20 @@ export function linkDisplayName(url, title) {
   return /canva\./i.test(url || '') ? 'Canva design' : linkSourceLabel(url);
 }
 
+/** The saved preview image of a link, when it is a real picture. */
+export function linkPreview(link) {
+  const saved = String(link?.preview_url || '').trim();
+  return isImageUrl(saved) ? saved : '';
+}
+
+/** Canva's saved embeddable preview of a design, when the link has one. */
+export function linkEmbed(link) {
+  const saved = String(link?.embed_url || '').trim();
+  if (!/^https:\/\/www\.canva\.com\//.test(saved)) return '';
+  // Without &meta the player shows the design itself, not Canva's toolbar.
+  return saved.replace(/&meta\b/, '');
+}
+
 function pickPreviewImage(source) {
   // Prefer the public CDN preview (loads anywhere), then og:image.
   const pub = source.match(/https:\/\/media-public\.canva\.com\/[^"'\s<>]+?\/screen_2x\.jpg/i)
@@ -74,21 +93,29 @@ function pickPreviewImage(source) {
  * apply; the backend function is the fallback.
  */
 export async function resolveLinkMeta(url) {
+  let meta = {};
   try {
     const res = await fetch(`https://r.jina.ai/${url}`, { headers: { 'X-Return-Format': 'html' } });
     if (res.ok) {
       const html = (await res.text()).slice(0, 300000);
-      const title = cleanCanvaTitle(/<title[^>]*>([^<]+)<\/title>/i.exec(html)?.[1] || '');
-      const image = pickPreviewImage(html);
-      if (title || image) return { title, image };
+      meta = {
+        title: cleanCanvaTitle(/<title[^>]*>([^<]+)<\/title>/i.exec(html)?.[1] || ''),
+        image: pickPreviewImage(html),
+      };
     }
   } catch { /* fall through to the backend */ }
+  // The backend also asks Canva for the design's embeddable preview, which is
+  // the only picture Canva will serve for a design link.
   try {
     const res = await base44.functions.invoke('fetch-link-title', { url });
-    return (res?.data ?? res) || {};
-  } catch {
-    return {};
-  }
+    const data = (res?.data ?? res) || {};
+    meta = {
+      title: meta.title || data.title || '',
+      image: meta.image || data.image || '',
+      embed: data.embed || '',
+    };
+  } catch { /* keep what the reader proxy found */ }
+  return meta;
 }
 
 /** Returns the embeddable Canva viewer URL for a Canva share/view link, else null. */

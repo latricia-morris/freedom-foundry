@@ -1,44 +1,75 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { isGenericTitle, linkDisplayName, linkFields, linkSourceLabel, resolveLinkMeta } from '@/lib/assetLinks';
+import { Image } from '@/components/ui/image';
+import {
+  isGenericTitle, isImageUrl, linkDisplayName, linkEmbed, linkFields, linkPreview, linkSourceLabel, resolveLinkMeta,
+} from '@/lib/assetLinks';
 
 function LinkTile({ link }) {
   const fields = linkFields(link);
   const [title, setTitle] = useState(fields.title);
+  const [image, setImage] = useState(() => linkPreview(link));
+  const [embed, setEmbed] = useState(() => linkEmbed(link));
   const name = linkDisplayName(fields.url, title);
   const source = linkSourceLabel(fields.url);
 
-  // A link saved without its own name resolves it the first time it is shown,
-  // then keeps it so later visits are instant. Canva links stay plain links:
-  // their page cannot be previewed reliably, so no image is drawn.
+  // A link saved without its own name or preview resolves both the first time
+  // it is shown, then keeps them so later visits are instant. Only a real
+  // picture is stored, never a page address that cannot be drawn.
   useEffect(() => {
-    if (!isGenericTitle(fields.title)) return undefined;
+    const needsTitle = isGenericTitle(fields.title);
+    const needsPreview = !image && !embed;
+    if (!needsTitle && !needsPreview) return undefined;
     let active = true;
     resolveLinkMeta(fields.url)
       .then((data) => {
-        if (!active || isGenericTitle(data.title)) return;
-        setTitle(data.title);
-        base44.entities.ClientAssetLink.update(link.id, { title: data.title }).catch(() => {});
+        if (!active) return;
+        const patch = {};
+        if (needsTitle && !isGenericTitle(data.title)) {
+          setTitle(data.title);
+          patch.title = data.title;
+        }
+        if (needsPreview && isImageUrl(data.image)) {
+          setImage(data.image);
+          patch.preview_url = data.image;
+        } else if (needsPreview && data.embed) {
+          setEmbed(data.embed);
+          patch.embed_url = data.embed;
+        }
+        if (Object.keys(patch).length) {
+          base44.entities.ClientAssetLink.update(link.id, patch).catch(() => {});
+        }
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [link.id, fields.title, fields.url]);
+  }, [link.id, fields.title, fields.url, image, embed]);
 
   return (
     <a
       href={fields.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/40"
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
     >
-      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {source.slice(0, 2)}
+      {image ? (
+        <span className="block aspect-video w-full overflow-hidden bg-muted">
+          <Image src={image} alt={name} className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+        </span>
+      ) : embed ? (
+        <span className="pointer-events-none block aspect-video w-full overflow-hidden bg-muted">
+          <iframe src={embed} title={name} loading="lazy" className="h-full w-full border-0" />
+        </span>
+      ) : null}
+      <span className="flex items-center gap-3 px-4 py-3.5">
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {source.slice(0, 2)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{source}</span>
+        </span>
+        <span className="link-warm flex-shrink-0">Open</span>
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-foreground">{name}</span>
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{source}</span>
-      </span>
-      <span className="link-warm flex-shrink-0">Open</span>
     </a>
   );
 }

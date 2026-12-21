@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import apiClient from '@/api/client';
 import FolderBrowserHeader from '@/components/portal/FolderBrowserHeader';
+import DriveThumb from '@/components/portal/DriveThumb';
 
 function formatBytes(value) {
   if (!value || value <= 0) return '';
@@ -15,6 +16,13 @@ function formatBytes(value) {
 
 function iconFor(mimeType = '') {
   return mimeType.startsWith('image/') ? ImageIcon : FileIcon;
+}
+
+// Files whose own artwork Drive can supply for the row.
+function hasPreview(file) {
+  if (!file.hasThumb) return false;
+  const type = file.mimeType || '';
+  return type.startsWith('image/') || type === 'application/pdf' || type.startsWith('application/vnd.google-apps.');
 }
 
 export default function DriveBrowser({ rootFolderId, rootFolderName = 'Brand Files', title, admin = false, onSelectFolder = null, headingOutside = false }) {
@@ -153,9 +161,19 @@ export default function DriveBrowser({ rootFolderId, rootFolderName = 'Brand Fil
                   disabled={busyId === file.id}
                   className="w-full flex items-center gap-3 py-2.5 text-left hover:bg-accent/40 transition-colors disabled:opacity-60"
                 >
-                  {busyId === file.id
-                    ? <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                    : <Icon className="w-4 h-4 text-muted-foreground shrink-0" strokeWidth={1.5} />}
+                  {busyId === file.id ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                  ) : hasPreview(file) ? (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border/60 bg-muted">
+                      <DriveThumb
+                        file={file}
+                        className="h-full w-full object-cover object-center"
+                        fallback={<Icon className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />}
+                      />
+                    </span>
+                  ) : (
+                    <Icon className="w-4 h-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                  )}
                   <span className="flex-1 min-w-0 text-sm text-foreground truncate">{file.name}</span>
                   <span className="text-xs text-muted-foreground shrink-0">{formatBytes(file.size)}</span>
                 </button>

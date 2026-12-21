@@ -23,6 +23,37 @@ function isCanvaHost(hostname) {
   return /(^|\.)canva\.com$/i.test(hostname) || /(^|\.)canva\.link$/i.test(hostname);
 }
 
+// Canva's own embeddable preview of a design — the one picture that always
+// renders, because Canva serves it as a player rather than a hotlinked image.
+async function canvaEmbedUrl(pageUrl) {
+  try {
+    const res = await fetch(`https://www.canva.com/_oembed?url=${encodeURIComponent(pageUrl)}`, {
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) return '';
+    const payload = await res.json();
+    const src = String(payload?.html || '').match(/src=["']([^"']+)["']/i)?.[1];
+    if (!src) return '';
+    const clean = decodeEntities(src);
+    return isCanvaHost(new URL(clean).hostname) ? clean : '';
+  } catch {
+    return '';
+  }
+}
+
+async function resolveCanvaUrl(raw) {
+  try {
+    const res = await fetch(raw, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(10000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FreedomFoundryBot/1.0)' },
+    });
+    return isCanvaHost(new URL(res.url).hostname) ? res.url : '';
+  } catch {
+    return '';
+  }
+}
+
 function pickPreviewImage(source) {
   // Prefer the public CDN preview (loads anywhere), then og:image.
   const pub = source.match(/https:\/\/media-public\.canva\.com\/[^"'\s<>]+?\/screen_2x\.jpg/i)
@@ -45,12 +76,17 @@ export default async function(req) {
 
     let title = '';
     let image = '';
+    let resolvedUrl = parsed.toString();
     try {
       const res = await fetch(parsed.toString(), {
         redirect: 'follow',
         signal: AbortSignal.timeout(12000),
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FreedomFoundryBot/1.0)' },
       });
+      try {
+        const landed = new URL(res.url);
+        if (isCanvaHost(landed.hostname)) resolvedUrl = res.url;
+      } catch { /* keep the original address */ }
       // canva.link short URLs redirect to the real design page — only accept
       // the response when it landed on an official Canva host.
       if (res.ok && isCanvaHost(new URL(res.url).hostname)) {
@@ -121,7 +157,14 @@ export default async function(req) {
       } catch { /* best effort */ }
     }
 
-    return Response.json({ title, image });
+    // The design's own address, so Canva can hand back its embeddable preview.
+    if (/canva\.link/i.test(resolvedUrl)) {
+      const resolved = await resolveCanvaUrl(parsed.toString());
+      if (resolved) resolvedUrl = resolved;
+    }
+    const embed = await canvaEmbedUrl(resolvedUrl);
+
+    return Response.json({ title, image, embed });
   } catch (error) {
     console.error('fetch-link-title error:', error.message);
     return Response.json({ title: '', image: '' });
