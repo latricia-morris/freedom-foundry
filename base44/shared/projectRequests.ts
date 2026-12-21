@@ -7,7 +7,36 @@ export const TIMELINES = [
   { value: 'flexible', label: 'My timing is flexible' },
   { value: 'specific_deadline', label: 'I have a specific deadline' },
 ];
-export const STATUSES = [{ value: 'submitted', label: 'New' }, { value: 'save_for_later', label: 'Saved for later' }, { value: 'in_progress', label: 'In progress' }, { value: 'scheduled', label: 'Scheduled' }, { value: 'completed', label: 'Completed' }];
+// The lifecycle the team moves a request through. Clients see whichever status is assigned.
+export const STATUSES = [
+  { value: 'submitted', label: 'New' },
+  { value: 'in_review', label: 'In review' },
+  { value: 'in_conversation', label: 'In conversation' },
+  { value: 'proposal_in_process', label: 'Proposal in process' },
+  { value: 'proposal_sent', label: 'Proposal sent' },
+  { value: 'save_for_later', label: 'Saved for later' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'scheduled', label: 'Scheduled' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'declined', label: 'Project declined' },
+];
+
+export function statusLabel(value) {
+  return STATUSES.find((item) => item.value === value)?.label || 'New';
+}
+
+// "Acme project request — Dec 21, 2026", used in thread subjects and emails.
+export function requestTitle(record) {
+  const who = record?.brand_name || record?.company_name || record?.contact_name || 'Project';
+  const date = record?.created_date
+    ? new Date(record.created_date).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
+  return `${who} project request${date ? ` — ${date}` : ''}`;
+}
+
+export function requestSubject(record) {
+  return `RE: ${requestTitle(record)}`;
+}
 
 // Only a complete, unambiguous amount/range is normalized. The original is never replaced.
 export function normalizeBudget(original) {

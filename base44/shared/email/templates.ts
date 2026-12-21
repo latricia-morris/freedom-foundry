@@ -231,6 +231,70 @@ const TEMPLATES = {
     };
   },
 
+  // 7. Project request conversation — a note from the team to the client
+  project_request_update: (data = {}) => {
+    const subject = data.subject || 'An update on your project request';
+    return {
+      subject,
+      html: baseHtml({
+        heading: 'A note on your project request',
+        preGreeting: `Hi ${data.name || 'there'}`,
+        bodyHtml:
+          para(`This is an update from the team${data.brand ? ` about ${data.brand}'s` : ' about your'} project request.`) +
+          para(data.body || '') +
+          para('You can reply to this note in your portal thread and it comes straight to us.'),
+        ctaLabel: 'Open the conversation',
+        ctaUrl: `${APP_URL}/brand-portal/project-requests`,
+        footerNote: 'Reply in your portal thread, or write to latricia@thebrandrevivalist.com.',
+      }),
+      text: [
+        `Hi ${data.name || 'there'},`,
+        '',
+        `This is an update from the team${data.brand ? ` about ${data.brand}'s` : ' about your'} project request.`,
+        '',
+        data.body || '',
+        '',
+        'You can reply to this note in your portal thread and it comes straight to us.',
+        `${APP_URL}/brand-portal/project-requests`,
+        '',
+        '— Freedom Foundry by The Brand Revivalist(R)',
+      ].join('\n'),
+    };
+  },
+
+  // 8. Project request declined — sent automatically with an optional brief reason
+  project_request_declined: (data = {}) => {
+    const subject = data.subject || 'An update on your project request';
+    const reason = String(data.reason || '').trim();
+    return {
+      subject,
+      html: baseHtml({
+        heading: 'An update on your project request',
+        preGreeting: `Hi ${data.name || 'there'}`,
+        bodyHtml:
+          para(`Thank you for taking the time to share your project with us${data.brand ? ` for ${data.brand}` : ''}. We reviewed everything you sent, and after careful consideration we are not able to take this on right now.`) +
+          para('The work does not line up with the focus of our current project calendar, and we would rather tell you that honestly than start something we could not give our full attention.') +
+          (reason ? para(reason) : '') +
+          para('This is no reflection on your brand or your idea. If your needs change, or if a later round of work is a closer fit, we would be glad to hear from you again.'),
+        ctaLabel: 'View my request',
+        ctaUrl: `${APP_URL}/brand-portal/project-requests`,
+        footerNote: 'You are welcome to reply in your portal thread if you would like context on this decision.',
+      }),
+      text: [
+        `Hi ${data.name || 'there'},`,
+        '',
+        `Thank you for taking the time to share your project with us${data.brand ? ` for ${data.brand}` : ''}. We reviewed everything you sent, and after careful consideration we are not able to take this on right now.`,
+        'The work does not line up with the focus of our current project calendar, and we would rather tell you that honestly than start something we could not give our full attention.',
+        ...(reason ? ['', reason] : []),
+        '',
+        'This is no reflection on your brand or your idea. If your needs change, or if a later round of work is a closer fit, we would be glad to hear from you again.',
+        `${APP_URL}/brand-portal/project-requests`,
+        '',
+        '— Freedom Foundry by The Brand Revivalist(R)',
+      ].join('\n'),
+    };
+  },
+
   // 5. Support acknowledgment / auto-response
   support_auto_reply: (data = {}) => ({
     subject: 'We received your message',

@@ -217,6 +217,68 @@ export async function sendProjectRequestEmails(base44, record) {
   return results;
 }
 
+// 7. Project request conversation — a note from the team to the client.
+export async function sendRequestUpdateEmail(base44, { record, subject, body }) {
+  const to = String(record?.contact_email || '').trim();
+  if (!to) return { ok: false, error: 'The request has no email address.' };
+  const options = {
+    to,
+    templateKey: 'project_request_update',
+    templateData: { name: record.contact_name || '', brand: record.brand_name || record.company_name || '', subject, body },
+    relatedEntity: 'service_request',
+    relatedId: record.id,
+    userId: record.user_id || '',
+    replyTo: ADMIN_INBOX(),
+  };
+  return resendApiKey() ? sendTransactionalEmail(base44, options) : sendPlatformEmail(base44, options);
+}
+
+// 8. Project request declined — one polite notice per request, with the reason when given.
+export async function sendRequestDeclinedEmail(base44, { record, reason }) {
+  const to = String(record?.contact_email || '').trim();
+  if (!to) return { ok: false, error: 'The request has no email address.' };
+  const prior = await base44.entities.EmailLog.filter({
+    template_key: 'project_request_declined', related_entity: 'service_request', related_id: record.id,
+  }).catch(() => []);
+  if ((prior || []).length) return { ok: true, skipped: 'already sent' };
+  const options = {
+    to,
+    templateKey: 'project_request_declined',
+    templateData: {
+      name: record.contact_name || '',
+      brand: record.brand_name || record.company_name || '',
+      reason: reason || '',
+      subject: `RE: ${record.brand_name || record.company_name || record.contact_name || 'your'} project request`,
+    },
+    relatedEntity: 'service_request',
+    relatedId: record.id,
+    userId: record.user_id || '',
+    replyTo: ADMIN_INBOX(),
+  };
+  const result = resendApiKey() ? await sendTransactionalEmail(base44, options) : await sendPlatformEmail(base44, options);
+  if (!result.ok) console.error('project request decline email failed:', result.error);
+  return result;
+}
+
+// 9. A client replied in the portal thread — notify the owner, reply-to the client.
+export async function sendClientReplyNotification(base44, { record, message }) {
+  const options = {
+    to: ADMIN_INBOX(),
+    templateKey: 'admin_notification',
+    templateData: {
+      heading: `Reply from ${record.contact_name || 'a client'} on their project request`,
+      message: message?.body || '',
+      context: projectRequestSummary(record).slice(0, 6),
+    },
+    relatedEntity: 'service_request',
+    relatedId: record.id,
+    replyTo: record.contact_email || '',
+  };
+  const result = resendApiKey() ? await sendTransactionalEmail(base44, options) : await sendPlatformEmail(base44, options);
+  if (!result.ok) console.error('client reply notification failed:', result.error);
+  return result;
+}
+
 // 5. Support acknowledgment / auto-response (sends from the support inbox)
 export async function sendSupportAutoReplyEmail(base44, { to, senderName, originalSubject }) {
   return sendTransactionalEmail(base44, {

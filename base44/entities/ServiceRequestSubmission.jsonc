@@ -29,12 +29,36 @@
       "type": "string",
       "enum": [
         "submitted",
+        "in_review",
+        "in_conversation",
+        "proposal_in_process",
+        "proposal_sent",
         "save_for_later",
         "in_progress",
         "scheduled",
-        "completed"
+        "completed",
+        "declined"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "yellow",
+        "blue",
+        "gray",
+        "blue",
+        "purple",
+        "green",
+        "red"
       ],
       "default": "submitted"
+    },
+    "status_updated_at": {
+      "type": "string"
+    },
+    "decline_reason": {
+      "type": "string",
+      "description": "Optional brief reason shared with the client when a request is declined"
     },
     "save_for_later": {
       "type": "boolean",

@@ -1,0 +1,77 @@
+{
+  "name": "RequestMessage",
+  "type": "object",
+  "properties": {
+    "submission_id": {
+      "type": "string",
+      "description": "The project request this message belongs to"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "The client who owns the request"
+    },
+    "agency_client_id": {
+      "type": "string"
+    },
+    "author_role": {
+      "type": "string",
+      "enum": [
+        "agency",
+        "client"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "client"
+    },
+    "author_name": {
+      "type": "string"
+    },
+    "author_email": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "submission_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
