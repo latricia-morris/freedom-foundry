@@ -122,6 +122,10 @@
     "budget_original": {
       "type": "string"
     },
+    "budget_currency": {
+      "type": "string",
+      "default": "usd"
+    },
     "budget_basis": {
       "type": "string",
       "enum": [

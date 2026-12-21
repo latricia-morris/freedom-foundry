@@ -14,7 +14,7 @@ export default function RequestComposer({ data }) {
   const request = useProjectRequest(uploads.files, data);
   const { form, update } = request;
   if (request.submitted) return <section className="dashboard-card space-y-5 rounded-[7px] p-5 sm:p-7" data-testid="request-confirmation">
-    <div role="status"><h2 className="font-heading text-3xl">Your request has been received.</h2><p className="mt-3 text-sm text-muted-foreground">We will review the work, timing, and details you shared. Please allow 3–5 business days for a response. You can find your request in Project Requests.</p></div>
+    <div role="status"><h2 className="font-heading text-3xl">Your request has been received.</h2><p className="mt-3 text-sm text-muted-foreground">We will review the work, timing, and details you shared. Please allow 3–5 business days for a response. You can find your request in Project Requests.</p>{request.receipt && <p className="mt-2 text-sm text-muted-foreground">A copy of everything you submitted was emailed to {request.receipt}.</p>}</div>
     <details><summary className="cursor-pointer text-sm font-medium">View submitted details</summary><div className="pt-4"><RequestDetail row={request.submitted} /></div></details>
   </section>;
   return <>

@@ -16,6 +16,7 @@ export default function RequestReferences({ uploads, link, onLink }) {
     </div>
     <label className="block text-sm">Choose reference files<input aria-label="Choose reference files" aria-describedby="file-help" className="mt-2 block w-full min-w-0 rounded-[7px] border border-border bg-input p-3 text-sm file:mr-3 file:rounded-[7px] file:border-0 file:bg-secondary file:px-3 file:py-2 file:text-secondary-foreground" type="file" accept={ACCEPT} multiple disabled={uploads.uploading} onChange={(e) => { const selected = [...e.target.files]; e.target.value = ''; uploads.add(selected); }} /></label>
     {uploads.error && <p role="alert" className="text-sm text-destructive">{uploads.error}</p>}
-    <label className="block text-sm">Reference link<input id="reference-link" type="url" className="admin-input mt-2" value={link} onChange={(e) => onLink(e.target.value)} placeholder="https://" /></label>
+    <label className="block text-sm">Reference link<span className="ml-1 font-normal text-muted-foreground">(optional)</span><input id="reference-link" type="text" inputMode="url" autoComplete="url" className="admin-input mt-2" value={link} onChange={(e) => onLink(e.target.value)} placeholder="thebrandrevivalist.com" aria-describedby="link-help" /></label>
+    <p id="link-help" className="text-xs text-muted-foreground">A domain is enough. We add https:// for you.</p>
   </section>;
 }

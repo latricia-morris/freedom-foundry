@@ -200,6 +200,37 @@ const TEMPLATES = {
     ].join('\n'),
   }),
 
+  // 6. Project request receipt for the person who submitted it
+  project_request_received: (data = {}) => {
+    const rows = data.summary || [];
+    return {
+      subject: 'We received your project request',
+      html: baseHtml({
+        heading: 'Your project request is in',
+        preGreeting: `Hi ${data.name || 'there'}`,
+        bodyHtml:
+          para(`Thanks for sending this over${data.brand ? ` for ${data.brand}` : ''}. Here is everything you submitted, for your records.`) +
+          contextTable(rows) +
+          para('We review the work, timing and details you shared. Please allow 3–5 business days for a response.'),
+        ctaLabel: 'View my requests',
+        ctaUrl: `${APP_URL}/brand-portal/project-requests`,
+        footerNote: 'Keep this email as your record of what was submitted.',
+      }),
+      text: [
+        `Hi ${data.name || 'there'},`,
+        '',
+        `Thanks for sending this over${data.brand ? ` for ${data.brand}` : ''}. Here is everything you submitted:`,
+        '',
+        ...rows.map((row) => `${row.label}: ${row.value || ''}`),
+        '',
+        'We review the work, timing and details you shared. Please allow 3-5 business days for a response.',
+        `${APP_URL}/brand-portal/project-requests`,
+        '',
+        '— Freedom Foundry by The Brand Revivalist(R)',
+      ].join('\n'),
+    };
+  },
+
   // 5. Support acknowledgment / auto-response
   support_auto_reply: (data = {}) => ({
     subject: 'We received your message',

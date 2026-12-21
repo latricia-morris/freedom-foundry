@@ -29,7 +29,7 @@ export default function RequestList({ context, filters, admin = false, userNames
         <span className="font-semibold">{row.contact_name || userNames[row.user_id || row.created_by_id] || 'Member'}</span>
         <span className="ml-2 text-muted-foreground">{row.company_name || row.brand_name || 'Company not recorded'}</span>
         <span className="mt-2 block">{row.service_options?.join(' · ') || row.service_type}</span>
-        <span className="mt-2 block text-muted-foreground">{row.timeline || 'Timing not recorded'} · {row.budget_original || 'Not provided'}{row.budget_original && (row.budget_basis === 'monthly' ? ' / month' : ' total')}</span>
+        <span className="mt-2 block text-muted-foreground">{row.timeline || 'Timing not recorded'} · {row.budget_original || 'Not provided'}{row.budget_original && (row.budget_basis === 'monthly' ? ' / month' : ' total')}{row.budget_original && row.budget_currency && row.budget_currency !== 'usd' ? ` (${row.budget_currency.toUpperCase()})` : ''}</span>
         <span className="mt-1 block text-xs text-muted-foreground">{new Date(row.created_date).toLocaleDateString()} · {context.statuses.find((item) => item.value === row.status)?.label || row.status}</span>
       </summary>
       {expanded[row.id] && <div className="mt-5 space-y-5 border-t border-border pt-5">

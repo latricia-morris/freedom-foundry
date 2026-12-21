@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { sendAdminNotificationEmail } from '../../shared/email/service.ts';
+import { projectRequestSummary } from '../../shared/projectRequests.ts';
 
 // Sends the admin-inbox notification when an important record is created.
 // Invoked by entity-trigger workflows (no user auth in that context), so this
@@ -73,14 +74,8 @@ export default async function(req) {
       ];
     } else if (record.request_kind === 'project_request') {
       heading = `New project request${record.brand_name || record.company_name ? ` from ${record.brand_name || record.company_name}` : ''}`;
-      message = record.notes || '';
-      context = [
-        { label: 'Contact', value: `${record.contact_name || ''} ${record.contact_email ? `(${record.contact_email})` : ''}`.trim() || '—' },
-        { label: 'Services', value: (record.service_options || []).join(', ') || record.service_type || '—' },
-        { label: 'Timeline', value: (record.timeline_window || '—').replace(/_/g, ' ') + (record.deadline_date ? ` (deadline ${record.deadline_date})` : '') },
-        { label: 'Budget', value: record.budget_original || (record.budget_help_requested ? 'Wants budget guidance' : '—') },
-        { label: 'Attachments', value: String((record.inspiration_file_uris || []).length) },
-      ];
+      message = record.notes || record.details?.message || '';
+      context = projectRequestSummary(record);
     } else {
       heading = `New service request — ${record.service_type || 'Member services'}`;
       message = record.notes || record.objective || '';

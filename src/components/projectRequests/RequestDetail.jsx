@@ -2,7 +2,8 @@ import React from 'react';
 import RequestPrivateFiles from '@/components/projectRequests/RequestPrivateFiles';
 
 export default function RequestDetail({ row, accountName }) {
-  const budget = row.budget_original || 'Not provided';
+  const currency = row.budget_currency && row.budget_currency !== 'usd' ? ` (${row.budget_currency.toUpperCase()})` : '';
+  const budget = row.budget_original ? `${row.budget_original}${currency}` : 'Not provided';
   const reference = row.details?.link;
   return <div className="space-y-4 break-words text-sm">
     <section><h3 className="font-heading text-xl">Project description</h3><p className="mt-1 whitespace-pre-wrap leading-relaxed">{row.notes || row.details?.message || 'No description recorded.'}</p></section>

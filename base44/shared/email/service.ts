@@ -1,6 +1,7 @@
 import { Resend } from 'npm:resend@4.0.0';
 import { renderTemplate } from './templates.ts';
 import { resendApiKey, EMAIL_FROM, SUPPORT_FROM, ADMIN_INBOX } from './config.ts';
+import { projectRequestSummary } from '../projectRequests.ts';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable email service layer. Every send goes through sendTransactionalEmail,
@@ -135,24 +136,85 @@ export async function sendAdminNotificationEmail(base44, { heading, message, con
   });
 }
 
-// Without a Resend key, admin alerts go through the platform mailer. The admin
-// inbox is a registered app user, so platform delivery is allowed.
-async function sendPlatformAdminEmail(base44, { heading, message, context, relatedEntity, relatedId }) {
-  const to = ADMIN_INBOX();
-  const template = renderTemplate('admin_notification', { heading, message, context });
+// Platform mailer path — used when no Resend key is configured. Recipients must
+// be registered app users, which the admin inbox and request submitters are.
+async function sendPlatformEmail(base44, { to, templateKey, templateData = {}, relatedEntity = '', relatedId = '', userId = '' }) {
+  const template = renderTemplate(templateKey, templateData);
+  if (!template) return { ok: false, error: `Unknown email template: ${templateKey}` };
+  if (!to || !String(to).includes('@')) return { ok: false, error: 'A valid recipient email is required.' };
   const log = await base44.entities.EmailLog.create({
-    to, subject: template.subject, template_key: 'admin_notification', channel: 'base44',
-    status: 'queued', payload: { heading, message, context }, related_entity: relatedEntity, related_id: relatedId,
-  }).catch((e) => { console.error('email log create failed [admin_notification]:', e.message); return null; });
+    to, subject: template.subject, template_key: templateKey, channel: 'base44',
+    status: 'queued', payload: templateData, related_entity: relatedEntity, related_id: relatedId, user_id: userId,
+  }).catch((e) => { console.error(`email log create failed [${templateKey}]:`, e.message); return null; });
   try {
     await base44.integrations.Core.SendEmail({ to, subject: template.subject, body: template.html, from_name: 'Freedom Foundry', category: 'transactional' });
     if (log) await base44.entities.EmailLog.update(log.id, { status: 'sent', sent_at: new Date().toISOString() }).catch(() => {});
     return { ok: true, logId: log?.id || '' };
   } catch (error) {
-    console.error('platform admin email failed:', error.message);
+    console.error(`platform send failed [${templateKey} -> ${to}]:`, error.message);
     if (log) await base44.entities.EmailLog.update(log.id, { status: 'failed', error: error.message }).catch(() => {});
     return { ok: false, error: error.message };
   }
+}
+
+async function sendPlatformAdminEmail(base44, { heading, message, context, relatedEntity, relatedId }) {
+  return sendPlatformEmail(base44, {
+    to: ADMIN_INBOX(),
+    templateKey: 'admin_notification',
+    templateData: { heading, message, context },
+    relatedEntity,
+    relatedId,
+  });
+}
+
+// 6. Project request — a full copy to the owner and a receipt to the submitter.
+// Both are keyed to the record so a retry never emails the same person twice.
+export async function sendProjectRequestEmails(base44, record) {
+  if (!record?.id) {
+    const missing = { ok: false, error: 'The request record is missing.' };
+    return { owner: missing, submitter: missing };
+  }
+  const summary = projectRequestSummary(record);
+  const results = {};
+
+  const ownerPrior = await base44.entities.EmailLog.filter({
+    template_key: 'admin_notification', related_entity: 'service_request', related_id: record.id,
+  }).catch(() => []);
+  results.owner = (ownerPrior || []).length
+    ? { ok: true, skipped: 'already sent' }
+    : await sendAdminNotificationEmail(base44, {
+      heading: `New project request${record.brand_name || record.company_name ? ` from ${record.brand_name || record.company_name}` : ''}`,
+      message: record.notes || record.details?.message || '',
+      context: summary,
+      relatedEntity: 'service_request',
+      relatedId: record.id,
+    });
+
+  const to = String(record.contact_email || '').trim();
+  const receiptPrior = await base44.entities.EmailLog.filter({
+    template_key: 'project_request_received', related_entity: 'service_request', related_id: record.id,
+  }).catch(() => []);
+  if (!to) {
+    results.submitter = { ok: false, error: 'The request has no email address.' };
+  } else if ((receiptPrior || []).length) {
+    results.submitter = { ok: true, skipped: 'already sent' };
+  } else {
+    const receipt = {
+      to,
+      templateKey: 'project_request_received',
+      templateData: { name: record.contact_name || '', brand: record.brand_name || record.company_name || '', summary },
+      relatedEntity: 'service_request',
+      relatedId: record.id,
+      userId: record.user_id || '',
+    };
+    results.submitter = resendApiKey()
+      ? await sendTransactionalEmail(base44, receipt)
+      : await sendPlatformEmail(base44, receipt);
+  }
+
+  if (!results.owner?.ok) console.error('project request owner email failed:', results.owner?.error);
+  if (!results.submitter?.ok) console.error('project request receipt failed:', results.submitter?.error);
+  return results;
 }
 
 // 5. Support acknowledgment / auto-response (sends from the support inbox)
