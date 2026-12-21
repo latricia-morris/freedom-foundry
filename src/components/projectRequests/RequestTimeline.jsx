@@ -6,7 +6,7 @@ export default function RequestTimeline({ options, form, update }) {
     <div className="grid gap-2 sm:grid-cols-2">
       {options.map((option) => <label key={option.value} className="request-option flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2.5">
         <input type="radio" name="timeline_window" value={option.value} checked={form.timeline_window === option.value} required onChange={() => update('timeline_window', option.value)} />
-        <span className="text-sm">{option.label}</span>
+        <span className="text-sm [font-family:'Inter',_sans-serif] font-light">{option.label}</span>
       </label>)}
     </div>
     {form.timeline_window === 'specific_deadline' && <div className="space-y-3 border-l-2 border-border pl-4">
