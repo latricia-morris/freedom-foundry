@@ -3,7 +3,7 @@ import React from 'react';
 export default function RequestBudget({ form, update }) {
   return <fieldset className="space-y-3">
     <legend className="font-medium text-foreground">Have a budget in mind?</legend>
-    <p id="budget-help" className="text-sm text-muted-foreground">If you have an amount or range allocated, you can share it here. It is also fine to leave this blank.</p>
+    <p id="budget-help" className="text-sm text-muted-foreground not-italic">If you have an amount or range allocated, you can share it here. It is also fine to leave this blank.</p>
     <label className="block text-sm" htmlFor="budget-original">Budget amount, range, or note</label>
     <input id="budget-original" className="admin-input" aria-describedby="budget-help" placeholder="An amount or range, if you have one." value={form.budget_original} onChange={(e) => update('budget_original', e.target.value)} />
     {form.budget_original.trim() && <div className="flex flex-wrap gap-3" role="group" aria-label="Budget basis">
