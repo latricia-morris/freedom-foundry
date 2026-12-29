@@ -144,6 +144,22 @@ export default async function (req: Request): Promise<Response> {
 
     // Everything below reads or writes lesson content, so access is required.
     if (!access) return Response.json({ error: 'You do not have access to this yet.' }, { status: 403 });
+
+    // A module's workbook: one private answer set per member per module.
+    if (action === 'moduleWorkbook' || action === 'saveModuleAnswers') {
+      const moduleId = body.module_id;
+      if (!moduleId) return Response.json({ error: 'module_id is required' }, { status: 400 });
+      const mod = await getOrNull(db.LearnModule, moduleId);
+      if (!mod || mod.offering_id !== offering_id || !live(mod)) return Response.json({ error: 'Not found' }, { status: 404 });
+      const existing = rows(await db.LearnModuleWorkbook.filter({ user_id: user.id, module_id: moduleId }, '-created_date', 1))[0];
+      if (action === 'moduleWorkbook') return Response.json({ answers: existing?.answers || {} });
+      const answers = body.answers && typeof body.answers === 'object' && !Array.isArray(body.answers) ? body.answers : {};
+      if (JSON.stringify(answers).length > 60000) return Response.json({ error: 'That is too much to save at once.' }, { status: 413 });
+      if (existing) await db.LearnModuleWorkbook.update(existing.id, { answers });
+      else await db.LearnModuleWorkbook.create({ user_id: user.id, offering_id, module_id: moduleId, answers });
+      return Response.json({ saved: true });
+    }
+
     if (!lesson_id) return Response.json({ error: 'lesson_id is required' }, { status: 400 });
     const lesson = await getOrNull(db.LearnLesson, lesson_id);
     if (!lesson || lesson.offering_id !== offering_id || !live(lesson)) return Response.json({ error: 'Not found' }, { status: 404 });
@@ -160,7 +176,7 @@ export default async function (req: Request): Promise<Response> {
         lesson: {
           id: lesson.id, title: lesson.title, subtitle: lesson.subtitle || '', body: lesson.body || '',
           transcript: lesson.transcript || '', coming_soon: !!lesson.coming_soon,
-          status: lesson.status, module_title: mod?.title || '',
+          status: lesson.status, module_title: mod?.title || '', module_id: lesson.module_id || '',
           video: await media(lesson.video_url, lesson.video_file_uri),
           audio: await media(lesson.audio_url, lesson.audio_file_uri),
           poster: lesson.thumbnail_url || '',

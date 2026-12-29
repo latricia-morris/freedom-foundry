@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import ProtectedContent from '@/components/learn/ProtectedContent';
 import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
 import Worksheet from '@/components/learn/Worksheet';
+import ModuleWorkbook from '@/components/workbook/ModuleWorkbook';
 import { EmbedBlock, ListenBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
 import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
 import { learnApi } from '@/lib/learn';
@@ -79,6 +80,14 @@ export default function LearnLesson() {
       </ProtectedContent>
 
       <div className="mt-12 space-y-10">
+        {!lesson.coming_soon && lesson.module_id && (
+          <ModuleWorkbook
+            offeringId={offeringId}
+            moduleId={lesson.module_id}
+            moduleTitle={lesson.module_title}
+            offeringTitle={outline.offering.title}
+          />
+        )}
         <EmbedBlock code={lesson.embed_code} />
         {lesson.worksheet && <Worksheet worksheet={lesson.worksheet} initialAnswers={lesson.answers} offeringId={offeringId} lessonId={lessonId} />}
         <ResourceList title="Resources" items={lesson.resources} />

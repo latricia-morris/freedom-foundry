@@ -1,0 +1,47 @@
+{
+  "name": "LearnModuleWorkbook",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The member whose private answers these are"
+    },
+    "offering_id": {
+      "type": "string"
+    },
+    "module_id": {
+      "type": "string"
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "One member's workbook answers for one module, keyed by field id"
+    }
+  },
+  "required": [
+    "user_id",
+    "module_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
