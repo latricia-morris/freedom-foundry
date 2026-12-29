@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, List } from 'lucide-react';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import Outline from '@/components/learn/Outline';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import ProtectedContent from '@/components/learn/ProtectedContent';
 import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
 import Worksheet from '@/components/learn/Worksheet';
@@ -19,7 +17,6 @@ export default function LearnLesson() {
   const [outline, setOutline] = useState(null);
   const [lesson, setLesson] = useState(null);
   const [state, setState] = useState('loading');
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     learnApi('offering', { offering_id: offeringId }).then(setOutline).catch(() => setState('missing'));
@@ -55,18 +52,9 @@ export default function LearnLesson() {
 
   return (
     <div className="mx-auto max-w-3xl animate-fade-in pb-12">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <Link to={`/learn/${offeringId}`} className="inline-flex min-w-0 items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4 flex-shrink-0" /> <span className="truncate">{outline.offering.title}</span>
-        </Link>
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger className={NAV_BTN}><List className="h-4 w-4" /> {outline.offering.kind === 'book' ? 'Chapters' : 'Lessons'}</SheetTrigger>
-          <SheetContent className="w-full overflow-y-auto sm:max-w-md">
-            <SheetTitle className="mb-6 font-heading text-2xl font-normal">{outline.offering.title}</SheetTitle>
-            <Outline offeringId={offeringId} groups={outline.groups} hasAccess currentId={lessonId} onNavigate={() => setOpen(false)} />
-          </SheetContent>
-        </Sheet>
-      </div>
+      <Link to={`/learn/${offeringId}`} className="mb-6 inline-flex min-w-0 items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4 flex-shrink-0" /> <span className="truncate">{outline.offering.title}</span>
+      </Link>
 
       <ProtectedContent className="space-y-10">
         <header className="text-center">
@@ -77,9 +65,17 @@ export default function LearnLesson() {
           {lesson.subtitle && <p className="molten-text mt-4 text-xs font-semibold uppercase tracking-[0.25em]">{lesson.subtitle}</p>}
           {lesson.status === 'draft' && <p className="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground">Draft · only admins can see this</p>}
         </header>
-        <VideoBlock video={lesson.video} poster={lesson.poster} />
-        {audioSrc && <ListenBlock src={audioSrc} />}
-        {lesson.body && <SummaryMarkdown content={lesson.body} />}
+        {lesson.coming_soon ? (
+          <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+            This lesson is coming soon.
+          </p>
+        ) : (
+          <>
+            <VideoBlock video={lesson.video} poster={lesson.poster} />
+            {(audioSrc || lesson.transcript) && <ListenBlock src={audioSrc} transcript={lesson.transcript} />}
+            {lesson.body && <SummaryMarkdown content={lesson.body} />}
+          </>
+        )}
       </ProtectedContent>
 
       <div className="mt-12 space-y-10">

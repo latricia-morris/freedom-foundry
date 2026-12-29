@@ -17,6 +17,15 @@
     "body": {
       "type": "string"
     },
+    "transcript": {
+      "type": "string",
+      "description": "The spoken lesson word for word, shown under the audio player"
+    },
+    "coming_soon": {
+      "type": "boolean",
+      "default": false,
+      "description": "Listed in the lesson menu but not openable yet"
+    },
     "thumbnail_url": {
       "type": "string"
     },

@@ -79,6 +79,7 @@ export default async function (req: Request): Promise<Response> {
         id: l.id, title: l.title, status: l.status,
         has_video: !!(l.video_url || l.video_file_uri), has_audio: !!(l.audio_url || l.audio_file_uri),
         has_worksheet: !!(l.worksheet?.questions || []).length, completed: doneIds.has(l.id),
+        coming_soon: !!l.coming_soon,
       });
       const visible = rows(lessons).filter(live);
       const groups = [
@@ -158,6 +159,7 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({
         lesson: {
           id: lesson.id, title: lesson.title, subtitle: lesson.subtitle || '', body: lesson.body || '',
+          transcript: lesson.transcript || '', coming_soon: !!lesson.coming_soon,
           status: lesson.status, module_title: mod?.title || '',
           video: await media(lesson.video_url, lesson.video_file_uri),
           audio: await media(lesson.audio_url, lesson.audio_file_uri),

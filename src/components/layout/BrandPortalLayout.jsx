@@ -1,11 +1,11 @@
 import React from 'react';
 import { Outlet, NavLink, Navigate, useNavigate } from 'react-router-dom';
-import { ChevronDown, Eye, Flame, Send, FolderOpen, Users } from 'lucide-react';
+import { Eye, Flame, Send, FolderOpen, Users } from 'lucide-react';
 import { useBrandAccess, useSelectedBrand, teamCanOpen } from '@/hooks/useBrandAccess';
 import { endPortalPreview } from '@/lib/portalPreview';
 import PortalBrandSelector from '@/components/layout/PortalBrandSelector';
+import PortalSidebar from '@/components/layout/PortalSidebar';
 import { Spinner } from '@/components/crm/CrmUi';
-import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import PortalContentSection from '@/components/portal/PortalContentSection';
 import { pageKeyFromPath } from '@/lib/portalPages';
@@ -82,7 +82,6 @@ function NavItem({ item }) {
 export default function BrandPortalLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { brands, isAdmin, isLoading, preview } = useBrandAccess();
   const [brand, selectBrand] = useSelectedBrand(brands);
   // Navigation follows the role on the selected brand.
@@ -138,36 +137,15 @@ export default function BrandPortalLayout() {
           </linearGradient>
         </defs>
       </svg>
-      <aside className="hidden flex-shrink-0 flex-col border border-border bg-card/75 p-4 lg:sticky lg:top-28 lg:flex lg:h-fit lg:w-60">
-        <p className="mb-3 px-3 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-          Brand Portal
-        </p>
-        {!preview && selector}
-        <nav aria-label="Brand Portal pages" className="flex flex-col gap-1">
-          {renderItems(nav)}
-        </nav>
-      </aside>
-
-      <div className="lg:hidden">
-        {!preview && <PortalBrandSelector brands={brands} brand={brand} onSelect={selectBrand} id="portal-brand-mobile" />}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          aria-expanded={mobileOpen}
-          className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
-        >
-          <span>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Brand Portal</span>
-            <span className="mt-1 block text-base font-medium text-foreground">{currentItem.name}</span>
-          </span>
-          <ChevronDown className={`h-5 w-5 text-primary transition-transform ${mobileOpen ? 'rotate-180' : ''}`} />
-        </button>
-        {mobileOpen && (
-          <nav onClickCapture={() => setMobileOpen(false)} aria-label="Mobile Brand Portal pages" className="mt-2 grid grid-cols-1 gap-1 rounded-xl border border-border bg-card p-2">
-            {renderItems(nav)}
-          </nav>
-        )}
-      </div>
+      <PortalSidebar
+        label="Brand Portal"
+        navLabel="Brand Portal pages"
+        currentName={currentItem.name}
+        selector={preview ? null : selector}
+        mobileTop={preview ? null : <PortalBrandSelector brands={brands} brand={brand} onSelect={selectBrand} id="portal-brand-mobile" />}
+      >
+        {renderItems(nav)}
+      </PortalSidebar>
 
       <main className="min-w-0 flex-1 lg:py-2">
         {/* Preview is view-only: disabling the fieldset blocks every save control

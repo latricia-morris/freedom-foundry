@@ -114,6 +114,7 @@ import ClientWorkspace from './pages/ClientWorkspace';
 import ClientUploads from './pages/ClientUploads';
 import BrandTeam from './pages/BrandTeam';
 import LearnLibrary from './pages/learn/LearnLibrary';
+import LearnLayout from '@/components/layout/LearnLayout';
 import LearnOffering from './pages/learn/LearnOffering';
 import LearnLesson from './pages/learn/LearnLesson';
 import PresentationView from './pages/learn/PresentationView';
@@ -190,8 +191,10 @@ const AuthenticatedApp = () => {
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/learn" element={<LearnLibrary />} />
-          <Route path="/learn/:offeringId" element={<LearnOffering />} />
-          <Route path="/learn/:offeringId/:lessonId" element={<LearnLesson />} />
+          <Route element={<LearnLayout />}>
+            <Route path="/learn/:offeringId" element={<LearnOffering />} />
+            <Route path="/learn/:offeringId/:lessonId" element={<LearnLesson />} />
+          </Route>
           <Route path="/workbooks" element={<Workbooks />} />
           <Route path="/workbooks/:id" element={<WorkbookPage />} />
           <Route path="/services" element={<ServiceHub />} />

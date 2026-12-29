@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileDown, Headphones, Link2 } from 'lucide-react';
+import { ChevronDown, FileDown, Headphones, Link2 } from 'lucide-react';
 import { embedSrc, videoEmbedUrl } from '@/lib/learn';
 
 const FRAME = 'relative w-full overflow-hidden rounded-xl border border-border bg-background';
@@ -19,15 +19,43 @@ export function VideoBlock({ video, poster }) {
   );
 }
 
-/** The lesson audio, labeled, with the browser's own controls. Renders nothing when there is no audio. */
-export function ListenBlock({ src }) {
-  if (!src) return null;
+/**
+ * The lesson audio and its transcript, in one card. The player offers no
+ * download and no right-click save; the transcript stays collapsed until asked
+ * for. Renders nothing when there is neither audio nor transcript.
+ */
+export function ListenBlock({ src, transcript }) {
+  const paragraphs = (transcript || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  if (!src && !paragraphs.length) return null;
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 font-heading text-lg font-medium text-foreground">
-        <Headphones className="h-4 w-4 flex-shrink-0 text-primary" strokeWidth={1.5} /> Listen to this lesson
+        <Headphones className="h-4 w-4 flex-shrink-0 text-primary" strokeWidth={1.5} />
+        {src ? 'Listen to this lesson' : 'Lesson transcript'}
       </h2>
-      <audio src={src} controls preload="none" className="mt-4 w-full" />
+      {src && (
+        <audio
+          src={src}
+          controls
+          preload="none"
+          controlsList="nodownload noremoteplayback"
+          disablePictureInPicture
+          onContextMenu={(e) => e.preventDefault()}
+          className="mt-4 w-full"
+          style={{ accentColor: 'hsl(var(--primary))' }}
+        />
+      )}
+      {paragraphs.length > 0 && (
+        <details className="group mt-5 border-t border-border pt-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+            Read the transcript
+            <ChevronDown className="h-4 w-4 flex-shrink-0 text-primary transition-transform group-open:rotate-180" strokeWidth={1.5} />
+          </summary>
+          <div className="mt-4 max-w-prose space-y-4 font-body text-[15px] leading-[1.8] text-muted-foreground">
+            {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </details>
+      )}
     </section>
   );
 }
@@ -49,7 +77,7 @@ export function ResourceList({ title = 'Resources', items }) {
   return (
     <section>
       <h3 className="mb-3 font-heading text-2xl text-foreground">{title}</h3>
-      <ul className="divide-y divide-border border border-border bg-card">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {items.map((r, i) => {
           const Icon = r.kind === 'file' ? FileDown : Link2;
           return (
