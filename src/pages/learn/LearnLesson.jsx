@@ -2,12 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, List } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import AudioPlayer from '@/components/learn/AudioPlayer';
 import Outline from '@/components/learn/Outline';
 import ProtectedContent from '@/components/learn/ProtectedContent';
-import ReadingText from '@/components/learn/ReadingText';
+import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
 import Worksheet from '@/components/learn/Worksheet';
-import { EmbedBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
+import { EmbedBlock, ListenBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
 import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
 import { learnApi } from '@/lib/learn';
 
@@ -69,12 +68,6 @@ export default function LearnLesson() {
         </Sheet>
       </div>
 
-      {audioSrc && (
-        <div className="sticky top-24 z-20 mb-10">
-          <AudioPlayer src={audioSrc} title={lesson.title} onPrev={prev ? () => go(prev) : undefined} onNext={next ? () => go(next) : undefined} />
-        </div>
-      )}
-
       <ProtectedContent className="space-y-10">
         <header className="text-center">
           {(lesson.module_title || outline.offering.author) && (
@@ -85,7 +78,8 @@ export default function LearnLesson() {
           {lesson.status === 'draft' && <p className="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground">Draft · only admins can see this</p>}
         </header>
         <VideoBlock video={lesson.video} poster={lesson.poster} />
-        {lesson.body && <ReadingText content={lesson.body} />}
+        {audioSrc && <ListenBlock src={audioSrc} />}
+        {lesson.body && <SummaryMarkdown content={lesson.body} />}
       </ProtectedContent>
 
       <div className="mt-12 space-y-10">

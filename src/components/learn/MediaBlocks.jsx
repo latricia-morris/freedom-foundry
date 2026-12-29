@@ -1,20 +1,34 @@
 import React from 'react';
-import { FileDown, Link2 } from 'lucide-react';
+import { FileDown, Headphones, Link2 } from 'lucide-react';
 import { embedSrc, videoEmbedUrl } from '@/lib/learn';
 
-const FRAME = 'aspect-video w-full overflow-hidden border border-border bg-background';
+const FRAME = 'relative w-full overflow-hidden rounded-xl border border-border bg-background';
+const FILL = 'absolute inset-0 h-full w-full border-0';
 
-/** A linked or uploaded video. Renders nothing when there is no video. */
+/** A linked or uploaded video, held to a 16:9 frame. Renders nothing when there is no video. */
 export function VideoBlock({ video, poster }) {
   const file = video?.src || (video?.url && !videoEmbedUrl(video.url) ? video.url : '');
   const embed = !video?.src && videoEmbedUrl(video?.url);
   if (!file && !embed) return null;
   return (
-    <div className={FRAME} onContextMenu={(e) => e.preventDefault()}>
+    <div className={FRAME} style={{ paddingTop: '56.25%' }} onContextMenu={(e) => e.preventDefault()}>
       {embed
-        ? <iframe src={embed} title="Video" className="h-full w-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-        : <video src={file} poster={poster || undefined} controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsInline className="h-full w-full" />}
+        ? <iframe src={embed} title="Video" loading="lazy" className={FILL} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
+        : <video src={file} poster={poster || undefined} controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsInline className={FILL} />}
     </div>
+  );
+}
+
+/** The lesson audio, labeled, with the browser's own controls. Renders nothing when there is no audio. */
+export function ListenBlock({ src }) {
+  if (!src) return null;
+  return (
+    <section className="rounded-xl border border-border bg-card p-5">
+      <h2 className="flex items-center gap-2 font-heading text-lg font-medium text-foreground">
+        <Headphones className="h-4 w-4 flex-shrink-0 text-primary" strokeWidth={1.5} /> Listen to this lesson
+      </h2>
+      <audio src={src} controls preload="none" className="mt-4 w-full" />
+    </section>
   );
 }
 
@@ -23,8 +37,8 @@ export function EmbedBlock({ code }) {
   const src = embedSrc(code);
   if (!src) return null;
   return (
-    <div className={FRAME}>
-      <iframe src={src} title="Embedded content" className="h-full w-full" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allowFullScreen />
+    <div className={FRAME} style={{ paddingTop: '56.25%' }}>
+      <iframe src={src} title="Embedded content" loading="lazy" className={FILL} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allowFullScreen />
     </div>
   );
 }

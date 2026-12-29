@@ -17,9 +17,21 @@ export async function learnApi(action, payload = {}) {
   return res.data;
 }
 
-/** Turns a YouTube or Vimeo link into its player address; null for anything else. */
+// Bunny Stream player settings: a lesson never starts on its own and is never muted.
+const BUNNY_PARAMS = 'autoplay=false&muted=false&loop=false&preload=true&responsive=true';
+
+/** The Bunny Stream player address for a library embed link, with lesson playback settings applied. */
+export function bunnyEmbedUrl(url) {
+  const u = (url || '').trim();
+  if (!/^https:\/\/player\.mediadelivery\.net\/embed\/[\w-]+\/[\w-]+/i.test(u)) return null;
+  return `${u.split('?')[0]}?${BUNNY_PARAMS}`;
+}
+
+/** Turns a Bunny, YouTube or Vimeo link into its player address; null for anything else. */
 export function videoEmbedUrl(url) {
   const u = (url || '').trim();
+  const bunny = bunnyEmbedUrl(u);
+  if (bunny) return bunny;
   const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1`;
   const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
