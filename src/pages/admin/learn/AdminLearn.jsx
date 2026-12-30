@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, FileDown, GraduationCap } from 'lucide-react';
+import { BookOpen, FileDown, GraduationCap, RotateCcw } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { priceLabel, STATUS_LABELS } from '@/lib/learn';
 
@@ -49,6 +49,9 @@ export default function AdminLearn() {
           <button type="button" disabled={creating} onClick={() => create('resource')} className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-50">
             <FileDown className="h-4 w-4" /> New resource
           </button>
+          <Link to="/admin/learn/refunds" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground">
+            <RotateCcw className="h-4 w-4" /> Refund requests
+          </Link>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import Stripe from 'npm:stripe@17.0.0';
 import { secrets } from 'base44:runtime';
-import { getOrNull, hasAccess, isPaid, rows } from '../../shared/learn.ts';
+import { effectivePrice, getOrNull, hasAccess, isPaid, rows } from '../../shared/learn.ts';
 
 // Learner API for the Academy. Course and book content is only ever read here,
 // after the signed-in member's access has been checked.
@@ -10,11 +10,34 @@ const SIGN_SECONDS = 7200;
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const body = await req.json().catch(() => ({}));
     const { action, offering_id, lesson_id } = body;
     const db = base44.asServiceRole.entities;
+
+    // What a course's public sales page may show before anyone signs in.
+    const publicCard = (o) => ({
+      id: o.id, title: o.title, subtitle: o.subtitle || '', currency: o.currency || 'usd',
+      price_cents: effectivePrice(o), regular_price_cents: o.price_cents || 0,
+      launch_price_cents: o.launch_price_cents || 0, launch_ends_at: o.launch_ends_at || '',
+      thumbnail_url: o.thumbnail_url || '',
+      guarantee: {
+        enabled: !!o.guarantee_enabled,
+        days: o.guarantee_days || 30,
+        exercise_count: o.guarantee_exercise_count || (o.guarantee_exercise_ids || []).length,
+        workthrough_days: o.guarantee_workthrough_days || 5,
+      },
+    });
+
+    if (action === 'sales') {
+      const slug = String(body.slug || '').trim();
+      if (!slug) return Response.json({ error: 'slug is required' }, { status: 400 });
+      const found = rows(await db.LearnOffering.filter({ public_slug: slug, status: 'published' }, '-created_date', 1));
+      if (!found[0]) return Response.json({ error: 'Not found' }, { status: 404 });
+      return Response.json({ offering: publicCard(found[0]) });
+    }
+
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const admin = user.role === 'admin';
     const live = (r) => (admin ? r.status !== 'archived' : r.status === 'published');
 
@@ -29,8 +52,14 @@ export default async function (req: Request): Promise<Response> {
       })));
     const card = (o, access) => ({
       id: o.id, kind: o.kind, title: o.title, subtitle: o.subtitle || '', author: o.author || '',
-      thumbnail_url: o.thumbnail_url || '', is_free: !isPaid(o), price_cents: o.price_cents || 0,
+      thumbnail_url: o.thumbnail_url || '', is_free: !isPaid(o), price_cents: effectivePrice(o),
+      regular_price_cents: o.price_cents || 0, launch_price_cents: o.launch_price_cents || 0,
+      launch_ends_at: o.launch_ends_at || '',
       currency: o.currency || 'usd', status: o.status, has_access: access, resource_type: o.resource_type || '',
+      guarantee_enabled: !!o.guarantee_enabled, guarantee_days: o.guarantee_days || 30,
+      guarantee_exercise_count: o.guarantee_exercise_count || (o.guarantee_exercise_ids || []).length,
+      guarantee_workthrough_days: o.guarantee_workthrough_days || 5,
+      refund_contact_email: o.refund_contact_email || '',
     });
     // Free standalone resources are open to every signed-in member once published.
     const open = (o) => o.kind === 'resource' && !isPaid(o) && o.status === 'published';
@@ -58,6 +87,138 @@ export default async function (req: Request): Promise<Response> {
           completed_count: Math.min(doneCount[o.id] || 0, lessonCount[o.id] || 0),
         })),
       });
+    }
+
+    // The guarantee: what each purchased course allows this member right now.
+    if (action === 'guarantee') {
+      const ents = rows(await db.LearnEntitlement.filter({ user_id: user.id, status: 'active' }, '-created_date', 200))
+        .filter((e) => e.source === 'purchase' || (e.amount_paid_cents || 0) > 0);
+      const ids = [...new Set(ents.map((e) => e.offering_id))];
+      if (!ids.length) return Response.json({ courses: [] });
+      const [offerings, requests, books] = await Promise.all([
+        db.LearnOffering.filter({ id: { $in: ids } }),
+        db.LearnRefundRequest.filter({ user_id: user.id }, '-created_date', 200),
+        db.LearnModuleWorkbook.filter({ user_id: user.id }, '-created_date', 200),
+      ]);
+      const now = Date.now();
+      const courses = rows(offerings).map((o) => {
+        const ent = ents.find((e) => e.offering_id === o.id) || {};
+        const purchased = ent.paid_at || ent.created_date || '';
+        const days = o.guarantee_days || 30;
+        const purchasedAt = purchased ? Date.parse(purchased) : NaN;
+        const windowEnd = Number.isFinite(purchasedAt) ? purchasedAt + days * 86400000 : NaN;
+        const within = Number.isFinite(windowEnd) && now <= windowEnd;
+        const required = (o.guarantee_exercise_ids || []).filter(Boolean);
+        const answers = rows(books)
+          .filter((b) => b.offering_id === o.id)
+          .reduce((all, b) => ({ ...all, ...(b.answers || {}) }), {});
+        const done = required.filter((k) => {
+          const v = answers[k];
+          return typeof v === 'string' ? v.trim().length > 0 : v === true;
+        }).length;
+        const request = rows(requests).find((r) => r.offering_id === o.id) || null;
+        const workthroughEnds = request?.workthrough_ends_at ? Date.parse(request.workthrough_ends_at) : NaN;
+        const workthroughActive = request?.status === 'workthrough' && Number.isFinite(workthroughEnds) && workthroughEnds > now;
+        const exercisesComplete = required.length > 0 && done === required.length;
+        const terminal = !!request && ['requested', 'approved', 'declined', 'refunded'].includes(request.status);
+        const refundOpen = !!o.guarantee_enabled && within && required.length > 0 && !terminal
+          && (request?.status === 'workthrough' ? exercisesComplete || workthroughActive : true);
+        return {
+          id: o.id, title: o.title, kind: o.kind, currency: o.currency || 'usd',
+          guarantee_enabled: !!o.guarantee_enabled,
+          days, workthrough_days: o.guarantee_workthrough_days || 5,
+          exercise_count: o.guarantee_exercise_count || required.length,
+          refund_contact_email: o.refund_contact_email || '',
+          purchased_at: purchased,
+          window_ends_at: Number.isFinite(windowEnd) ? new Date(windowEnd).toISOString() : '',
+          within_window: within,
+          required_count: required.length, completed_count: done, exercises_complete: exercisesComplete,
+          workthrough_active: workthroughActive,
+          request: request ? {
+            status: request.status, requested_at: request.requested_at || '',
+            workthrough_ends_at: request.workthrough_ends_at || '',
+          } : null,
+          refund_open: refundOpen,
+        };
+      });
+      return Response.json({ courses });
+    }
+
+    // Asking for a refund: the exercises are checked here, never on the page.
+    if (action === 'requestRefund') {
+      if (!offering_id) return Response.json({ error: 'offering_id is required' }, { status: 400 });
+      const offering = await getOrNull(db.LearnOffering, offering_id);
+      if (!offering) return Response.json({ error: 'Not found' }, { status: 404 });
+      if (!offering.guarantee_enabled) return Response.json({ error: 'This course does not offer the guarantee.' }, { status: 400 });
+      const ent = rows(await db.LearnEntitlement.filter({ offering_id, user_id: user.id, status: 'active' }, '-created_date', 5))
+        .find((e) => e.source === 'purchase' || (e.amount_paid_cents || 0) > 0);
+      if (!ent) return Response.json({ error: 'This course is not a purchase on your account.' }, { status: 400 });
+
+      const days = offering.guarantee_days || 30;
+      const purchased = ent.paid_at || ent.created_date || '';
+      const purchasedAt = purchased ? Date.parse(purchased) : NaN;
+      if (!Number.isFinite(purchasedAt) || Date.now() > purchasedAt + days * 86400000) {
+        return Response.json({ error: `The ${days}-day window for this course has closed.` }, { status: 400 });
+      }
+      const required = (offering.guarantee_exercise_ids || []).filter(Boolean);
+      if (!required.length) return Response.json({ error: 'The guarantee is not set up for this course yet.' }, { status: 400 });
+
+      const books = rows(await db.LearnModuleWorkbook.filter({ user_id: user.id, offering_id }, '-created_date', 50));
+      const answers = books.reduce((all, b) => ({ ...all, ...(b.answers || {}) }), {});
+      const done = required.filter((k) => {
+        const v = answers[k];
+        return typeof v === 'string' ? v.trim().length > 0 : v === true;
+      }).length;
+      const existing = rows(await db.LearnRefundRequest.filter({ user_id: user.id, offering_id }, '-created_date', 5))[0] || null;
+      if (existing && ['requested', 'approved', 'declined', 'refunded'].includes(existing.status)) {
+        return Response.json({ error: 'You have already asked for a refund on this course.' }, { status: 400 });
+      }
+      const base = {
+        offering_id, offering_title: offering.title, user_id: user.id, user_email: user.email,
+        user_name: user.full_name || '', purchased_at: purchased,
+        required_exercises: offering.guarantee_exercise_count || required.length, completed_exercises: done,
+      };
+
+      if (done < required.length) {
+        const wd = offering.guarantee_workthrough_days || 5;
+        const endsAt = existing?.workthrough_ends_at ? Date.parse(existing.workthrough_ends_at) : NaN;
+        if (Number.isFinite(endsAt) && endsAt > Date.now()) {
+          return Response.json({ status: 'workthrough', workthrough_ends_at: existing.workthrough_ends_at, message: `Finish the remaining exercises before your ${wd}-day window closes.` });
+        }
+        if (existing) return Response.json({ error: `Your ${wd}-day work-through window for this course has already been used.` }, { status: 400 });
+        const started = new Date();
+        const ends = new Date(started.getTime() + wd * 86400000);
+        await db.LearnRefundRequest.create({
+          ...base, status: 'workthrough', reason: body.reason || '',
+          workthrough_started_at: started.toISOString(), workthrough_ends_at: ends.toISOString(),
+        });
+        return Response.json({ status: 'workthrough', workthrough_ends_at: ends.toISOString() });
+      }
+
+      const record = {
+        ...base, status: 'requested', reason: body.reason || '', requested_at: new Date().toISOString(),
+        workthrough_started_at: existing?.workthrough_started_at || '',
+        workthrough_ends_at: existing?.workthrough_ends_at || '',
+      };
+      const saved = existing
+        ? await db.LearnRefundRequest.update(existing.id, record)
+        : await db.LearnRefundRequest.create(record);
+
+      const to = offering.refund_contact_email;
+      if (to) {
+        await base44.asServiceRole.integrations.Core.SendEmail({
+          to,
+          subject: `Refund request — ${offering.title}`,
+          body: [
+            `${user.full_name || user.email} (${user.email}) has asked for a refund on ${offering.title}.`,
+            `Purchased: ${purchased ? new Date(purchased).toDateString() : 'unknown'}`,
+            `Guarantee: ${days} days from purchase`,
+            `Exercises completed: ${done} of ${offering.guarantee_exercise_count || required.length}`,
+            body.reason ? `Reason given: ${body.reason}` : '',
+          ].filter(Boolean).join('\n'),
+        }).catch((e) => console.error('refund email failed:', e.message));
+      }
+      return Response.json({ status: 'requested', request: saved });
     }
 
     if (!offering_id) return Response.json({ error: 'offering_id is required' }, { status: 400 });
@@ -113,7 +274,9 @@ export default async function (req: Request): Promise<Response> {
 
     if (action === 'checkout') {
       if (access) return Response.json({ has_access: true });
-      if (offering.status !== 'published' || !isPaid(offering) || !offering.stripe_price_id || offering.stripe_price_cents !== offering.price_cents) {
+      // The price charged is decided here, at checkout, not by whatever the page showed.
+      const amount = effectivePrice(offering);
+      if (offering.status !== 'published' || !isPaid(offering) || amount < 50 || !offering.stripe_product_id) {
         return Response.json({ error: 'This offering is not available for purchase yet.' }, { status: 400 });
       }
       const origin = req.headers.get('X-Base44-App-Url');
@@ -122,7 +285,10 @@ export default async function (req: Request): Promise<Response> {
       const stripe = new Stripe(secrets.get('STRIPE_SECRET_KEY'));
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        line_items: [{ price: offering.stripe_price_id, quantity: 1 }],
+        line_items: [{
+          quantity: 1,
+          price_data: { currency: offering.currency || 'usd', product: offering.stripe_product_id, unit_amount: amount },
+        }],
         customer_email: user.email,
         client_reference_id: user.id,
         success_url: `${base}/learn/${offering_id}?purchase=success`,
@@ -136,10 +302,10 @@ export default async function (req: Request): Promise<Response> {
       });
       await db.LearnEntitlement.create({
         offering_id, user_id: user.id, user_email: user.email, status: 'pending', source: 'purchase',
-        stripe_session_id: session.id, expected_amount_cents: offering.price_cents, currency: offering.currency || 'usd',
+        stripe_session_id: session.id, expected_amount_cents: amount, currency: offering.currency || 'usd',
       });
-      console.log(`Academy checkout created: ${session.id} for offering ${offering_id}`);
-      return Response.json({ url: session.url });
+      console.log(`Academy checkout created: ${session.id} for offering ${offering_id} at ${amount}`);
+      return Response.json({ url: session.url, amount_cents: amount });
     }
 
     // Everything below reads or writes lesson content, so access is required.

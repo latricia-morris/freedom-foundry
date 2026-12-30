@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import OfferingCard from '@/components/learn/OfferingCard';
 import { learnApi } from '@/lib/learn';
 
@@ -16,12 +17,17 @@ export default function LearnLibrary() {
 
   return (
     <div className="animate-fade-in pb-12">
-      <header className="mb-10 max-w-2xl">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">The Academy</p>
-        <h1 className="mt-2 font-heading text-5xl font-light leading-[1.05] text-foreground">
-          Read, listen, and <span className="molten-text italic">do the work</span>
-        </h1>
-        <p className="mt-4 text-muted-foreground">Courses, books and resources from The Brand Revivalist, with audio and worksheets built in.</p>
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">The Academy</p>
+          <h1 className="mt-2 font-heading text-5xl font-light leading-[1.05] text-foreground">
+            Read, listen, and <span className="molten-text italic">do the work</span>
+          </h1>
+          <p className="mt-4 text-muted-foreground">Courses, books and resources from The Brand Revivalist, with audio and worksheets built in.</p>
+        </div>
+        <Link to="/learn/progress" className="inline-flex items-center rounded-md border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground">
+          My progress
+        </Link>
       </header>
 
       <div role="tablist" aria-label="Filter library" className="mb-8 flex gap-2 border-b border-border">

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { learnApi, money } from '@/lib/learn';
+import { learnApi, money, startCheckout } from '@/lib/learn';
 
 const CTA = 'btn-forge inline-flex items-center gap-2 rounded-md px-6 py-3.5 text-xs font-semibold uppercase tracking-widest disabled:opacity-50';
 
@@ -35,22 +35,11 @@ export default function AccessButton({ offering, firstLessonId, onGranted }) {
   };
 
   const buy = async () => {
-    // Checkout must open as its own page; when previewed in a frame, open the tab during the click.
-    const framed = window.self !== window.top;
-    const tab = framed ? window.open('', '_blank') : null;
-    if (framed && !tab) {
-      toast({ title: 'Allow popups to continue to checkout.', variant: 'destructive' });
-      return;
-    }
-    if (tab) tab.opener = null;
     setBusy(true);
     try {
-      const data = await learnApi('checkout', { offering_id: o.id });
-      if (data.has_access) { tab?.close(); onGranted(); return; }
-      if (tab) tab.location.replace(data.url);
-      else window.location.assign(data.url);
+      const res = await startCheckout(o.id);
+      if (res.has_access) onGranted();
     } catch (e) {
-      tab?.close();
       toast({ title: 'Checkout could not start', description: e.response?.data?.error || e.message, variant: 'destructive' });
     } finally {
       setBusy(false);

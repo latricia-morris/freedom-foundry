@@ -1,0 +1,96 @@
+{
+  "name": "LearnRefundRequest",
+  "type": "object",
+  "properties": {
+    "offering_id": {
+      "type": "string"
+    },
+    "offering_title": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "purchased_at": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "workthrough",
+        "requested",
+        "approved",
+        "declined",
+        "refunded"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "red",
+        "purple"
+      ],
+      "default": "requested"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "required_exercises": {
+      "type": "number"
+    },
+    "completed_exercises": {
+      "type": "number"
+    },
+    "workthrough_started_at": {
+      "type": "string"
+    },
+    "workthrough_ends_at": {
+      "type": "string"
+    },
+    "requested_at": {
+      "type": "string"
+    },
+    "admin_note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "offering_id",
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

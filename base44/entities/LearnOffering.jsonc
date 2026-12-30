@@ -36,6 +36,10 @@
       "type": "string",
       "description": "Where a standalone resource opens: an in-app path or an https link"
     },
+    "public_slug": {
+      "type": "string",
+      "description": "Public address of this course's sales page, e.g. command-the-room for /command-the-room"
+    },
     "vault_item_id": {
       "type": "string",
       "description": "The Vault item this was migrated from"
@@ -95,7 +99,16 @@
     },
     "price_cents": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "description": "Regular price in cents"
+    },
+    "launch_price_cents": {
+      "type": "number",
+      "description": "Lower price charged until the launch deadline; 0 or empty for no launch price"
+    },
+    "launch_ends_at": {
+      "type": "string",
+      "description": "When the launch price stops applying (date and time, America/New_York)"
     },
     "currency": {
       "type": "string",
@@ -112,6 +125,36 @@
     },
     "stripe_synced_at": {
       "type": "string"
+    },
+    "guarantee_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the money-back guarantee and lets students request a refund"
+    },
+    "guarantee_days": {
+      "type": "number",
+      "default": 30,
+      "description": "Days from purchase in which a refund can be asked for"
+    },
+    "guarantee_exercise_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Workbook answer fields that must be completed before a refund is granted"
+    },
+    "guarantee_exercise_count": {
+      "type": "number",
+      "description": "How many workbook exercises those fields make up, for the guarantee wording"
+    },
+    "guarantee_workthrough_days": {
+      "type": "number",
+      "default": 5,
+      "description": "One-time window given to finish the exercises after asking"
+    },
+    "refund_contact_email": {
+      "type": "string",
+      "description": "Where refund requests are sent"
     },
     "sort_order": {
       "type": "number",

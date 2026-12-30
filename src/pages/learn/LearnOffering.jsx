@@ -6,7 +6,9 @@ import Outline from '@/components/learn/Outline';
 import AccessButton from '@/components/learn/AccessButton';
 import { EmbedBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
 import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
-import { kindLabel, learnApi, priceLabel } from '@/lib/learn';
+import { kindLabel, learnApi } from '@/lib/learn';
+import PriceBlock from '@/components/learn/PriceBlock';
+import HowGuaranteeWorks from '@/components/learn/HowGuaranteeWorks';
 
 /** A course or book: what it is, what is inside, and the way in. */
 export default function LearnOffering() {
@@ -63,11 +65,19 @@ export default function LearnOffering() {
           {o.author && <p className="mt-4 text-xs uppercase tracking-[0.25em] text-muted-foreground">By {o.author}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <AccessButton offering={o} firstLessonId={firstLesson?.id} onGranted={load} />
-            {!o.has_access && <span className="text-sm text-muted-foreground">{priceLabel(o)}</span>}
+            {!o.has_access && <PriceBlock offering={o} />}
             {confirming && !o.has_access && (
               <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Confirming your payment…</span>
             )}
           </div>
+          {o.guarantee_enabled && (
+            <div className="mt-5">
+              <HowGuaranteeWorks course={{
+                title: o.title, days: o.guarantee_days, exercise_count: o.guarantee_exercise_count,
+                workthrough_days: o.guarantee_workthrough_days, refund_contact_email: o.refund_contact_email,
+              }} />
+            </div>
+          )}
         </div>
         {o.thumbnail_url && (
           <div className="overflow-hidden rounded-xl border border-border bg-card">

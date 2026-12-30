@@ -3,6 +3,7 @@ import { Loader2, Save, Trash2 } from 'lucide-react';
 import { Field, GHOST, StatusSelect } from '@/components/admin/learn/fields';
 import { ImageField, MediaField, mediaPatch, mediaValue } from '@/components/admin/learn/MediaFields';
 import ResourcesEditor from '@/components/admin/learn/ResourcesEditor';
+import { GuaranteeFields, LaunchPriceFields } from '@/components/admin/learn/GuaranteeFields';
 
 /** Course or book details, status and pricing. Saving also updates the product in Stripe. */
 export default function OfferingForm({ offering, saving, onSave, onRemove }) {
@@ -17,6 +18,15 @@ export default function OfferingForm({ offering, saving, onSave, onRemove }) {
     thumbnail_url: d.thumbnail_url || '', embed_code: d.embed_code || '', resources: d.resources || [],
     resource_type: d.resource_type || '', link_url: (d.link_url || '').trim(),
     status: d.status, is_free: !!d.is_free, price_cents: d.is_free ? 0 : cents, ...mediaPatch('video', mediaValue(d, 'video')),
+    public_slug: (d.public_slug || '').trim().toLowerCase().replace(/\s+/g, '-'),
+    launch_price_cents: d.is_free ? 0 : (d.launch_price_cents || 0),
+    launch_ends_at: d.launch_ends_at || '',
+    guarantee_enabled: !!d.guarantee_enabled,
+    guarantee_days: d.guarantee_days || 30,
+    guarantee_exercise_ids: d.guarantee_exercise_ids || [],
+    guarantee_exercise_count: d.guarantee_exercise_count || 0,
+    guarantee_workthrough_days: d.guarantee_workthrough_days || 5,
+    refund_contact_email: (d.refund_contact_email || '').trim(),
   });
 
   return (
@@ -52,6 +62,12 @@ export default function OfferingForm({ offering, saving, onSave, onRemove }) {
           </Field>
         )}
       </div>
+
+      <Field label="Public page address" hint="Optional. The sales page path, for example command-the-room for /command-the-room.">
+        <input className="admin-input" value={d.public_slug || ''} onChange={(e) => set({ public_slug: e.target.value })} />
+      </Field>
+      {!d.is_free && <LaunchPriceFields value={d} onChange={set} />}
+      <GuaranteeFields value={d} onChange={set} />
 
       <ImageField value={d.thumbnail_url} onChange={(thumbnail_url) => set({ thumbnail_url })} />
       <MediaField label="Intro video" accept="video/*" placeholder="YouTube, Vimeo or video file link" value={mediaValue(d, 'video')} onChange={(v) => set(mediaPatch('video', v))} />

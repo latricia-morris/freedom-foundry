@@ -114,11 +114,14 @@ import ClientWorkspace from './pages/ClientWorkspace';
 import ClientUploads from './pages/ClientUploads';
 import BrandTeam from './pages/BrandTeam';
 import LearnLibrary from './pages/learn/LearnLibrary';
+import LearnProgress from './pages/learn/LearnProgress';
+import CommandTheRoom from './pages/CommandTheRoom';
 import LearnLayout from '@/components/layout/LearnLayout';
 import LearnOffering from './pages/learn/LearnOffering';
 import LearnLesson from './pages/learn/LearnLesson';
 import PresentationView from './pages/learn/PresentationView';
 import AdminLearn from './pages/admin/learn/AdminLearn';
+import AdminRefunds from './pages/admin/learn/AdminRefunds';
 import AdminLearnEditor from './pages/admin/learn/AdminLearnEditor';
 import CrmPipeline from './pages/admin/crm/CrmPipeline';
 import CrmTime from './pages/admin/crm/CrmTime';
@@ -164,6 +167,7 @@ const AuthenticatedApp = () => {
 
       {/* Public pages */}
       <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/command-the-room" element={<CommandTheRoom />} />
       <Route path="/portfolio" element={<PortfolioPage />} />
       <Route path="/portfolio/:slug" element={<CaseStudy />} />
       <Route path="/p/:token" element={<ClientProposal />} />
@@ -191,6 +195,7 @@ const AuthenticatedApp = () => {
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/learn" element={<LearnLibrary />} />
+          <Route path="/learn/progress" element={<LearnProgress />} />
           <Route element={<LearnLayout />}>
             <Route path="/learn/:offeringId" element={<LearnOffering />} />
             <Route path="/learn/:offeringId/:lessonId" element={<LearnLesson />} />
@@ -236,6 +241,7 @@ const AuthenticatedApp = () => {
             <Route element={<AdminNavLayout />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/learn" element={<AdminLearn />} />
+            <Route path="/admin/learn/refunds" element={<AdminRefunds />} />
             <Route path="/admin/learn/:id" element={<AdminLearnEditor />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/users/:id" element={<AdminUserDetail />} />

@@ -8,6 +8,18 @@ export const getOrNull = (entity, id) =>
 
 export const isPaid = (o) => !o.is_free && (o.price_cents || 0) > 0;
 
+/**
+ * What a buyer pays right now: the launch price until its deadline, then the
+ * regular price. The deadline is read on the server, so nobody can buy at the
+ * launch price after it has passed.
+ */
+export function effectivePrice(o) {
+  const regular = Number(o.price_cents) || 0;
+  const launch = Number(o.launch_price_cents) || 0;
+  const ends = o.launch_ends_at ? Date.parse(o.launch_ends_at) : NaN;
+  return launch > 0 && launch < regular && Number.isFinite(ends) && Date.now() < ends ? launch : regular;
+}
+
 /** Admins always have access; everyone else needs an active entitlement. */
 export async function hasAccess(db, user, offeringId) {
   if (user.role === 'admin') return true;
