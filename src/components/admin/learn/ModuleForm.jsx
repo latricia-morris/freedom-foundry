@@ -18,9 +18,12 @@ export default function ModuleForm({ module, saving, onSave, onDelete }) {
       <Field label="References" hint="Sources shown as a collapsed Sources list under the lesson transcript. Write them as a Markdown list.">
         <textarea className="admin-input min-h-32 leading-relaxed" value={d.references || ''} onChange={(e) => set({ references: e.target.value })} />
       </Field>
+      <Field label="Recommended resources" hint="Affiliate-linked reading shown above the module summary. Write it as a Markdown list of image + linked title.">
+        <textarea className="admin-input min-h-32 leading-relaxed" value={d.recommended_resources || ''} onChange={(e) => set({ recommended_resources: e.target.value })} />
+      </Field>
       <ResourcesEditor label="Resources (shown on every lesson in this module)" items={d.resources} onChange={(resources) => set({ resources })} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        <button type="button" disabled={saving || !d.title?.trim()} onClick={() => onSave({ title: d.title.trim(), description: d.description || '', references: d.references || '', status: d.status, resources: d.resources || [] })}
+        <button type="button" disabled={saving || !d.title?.trim()} onClick={() => onSave({ title: d.title.trim(), description: d.description || '', references: d.references || '', recommended_resources: d.recommended_resources || '', status: d.status, resources: d.resources || [] })}
           className="btn-forge inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-xs font-semibold uppercase tracking-widest disabled:opacity-50">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
         </button>

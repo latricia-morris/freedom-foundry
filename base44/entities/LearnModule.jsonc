@@ -15,6 +15,10 @@
       "type": "string",
       "description": "Sources for this module, written as raw Markdown and shown under the lesson transcript"
     },
+    "recommended_resources": {
+      "type": "string",
+      "description": "Affiliate-linked reading for this module, written as raw Markdown and shown above the module summary"
+    },
     "resources": {
       "type": "array",
       "items": {

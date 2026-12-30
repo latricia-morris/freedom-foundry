@@ -6,6 +6,7 @@ import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
 import Worksheet from '@/components/learn/Worksheet';
 import ModuleWorkbook from '@/components/workbook/ModuleWorkbook';
 import { EmbedBlock, ListenBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
+import RecommendedResources from '@/components/learn/RecommendedResources';
 import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
 import { learnApi } from '@/lib/learn';
 
@@ -77,7 +78,18 @@ export default function LearnLesson() {
             {(audioSrc || lesson.transcript || lesson.module_references) && (
               <ListenBlock src={audioSrc} transcript={lesson.transcript} references={lesson.module_references} />
             )}
-            {lesson.body && <SummaryMarkdown content={lesson.body} />}
+            {(lesson.body || lesson.module_recommended) && (
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+                <div className="order-2 min-w-0 lg:order-1">
+                  {lesson.body && <SummaryMarkdown content={lesson.body} />}
+                </div>
+                {lesson.module_recommended && (
+                  <div className="order-1 lg:order-2">
+                    <RecommendedResources content={lesson.module_recommended} />
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
       </ProtectedContent>
@@ -98,13 +110,20 @@ export default function LearnLesson() {
         <ResourceList title={`${lesson.module_title || 'Module'} resources`} items={lesson.module_resources} />
       </div>
 
-      <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
+      <footer className="mt-12 space-y-6 border-t border-border pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
         {prev ? <button type="button" onClick={() => go(prev)} className={NAV_BTN}><ArrowLeft className="h-4 w-4" /> Previous</button> : <span />}
         <button type="button" onClick={toggleComplete} aria-pressed={lesson.completed}
           className={lesson.completed ? `${NAV_BTN} border-primary/50 text-foreground` : 'btn-forge inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-xs font-semibold uppercase tracking-widest'}>
           <Check className="h-4 w-4" /> {lesson.completed ? 'Completed' : 'Mark complete'}
         </button>
         {next ? <button type="button" onClick={() => go(next)} className={NAV_BTN}>Next <ArrowRight className="h-4 w-4" /></button> : <span />}
+        </div>
+        {lesson.module_recommended && (
+          <p className="text-center text-[11px] text-muted-foreground">
+            As an Amazon Associate, I earn from qualifying purchases.
+          </p>
+        )}
       </footer>
     </div>
   );
