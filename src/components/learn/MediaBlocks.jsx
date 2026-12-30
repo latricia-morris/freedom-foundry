@@ -1,21 +1,42 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, FileDown, Headphones, Link2 } from 'lucide-react';
 import { embedSrc, videoEmbedUrl } from '@/lib/learn';
 import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
+import PlaybackSpeed from '@/components/learn/PlaybackSpeed';
 
 const FRAME = 'relative w-full overflow-hidden rounded-xl border border-border bg-background';
 const FILL = 'absolute inset-0 h-full w-full border-0';
 
 /** A linked or uploaded video, held to a 16:9 frame. Renders nothing when there is no video. */
 export function VideoBlock({ video, poster }) {
+  const [rate, setRate] = useState(1);
+  const videoRef = useRef(null);
   const file = video?.src || (video?.url && !videoEmbedUrl(video.url) ? video.url : '');
   const embed = !video?.src && videoEmbedUrl(video?.url);
+
+  // The speed holds when a new source loads and when playback starts again.
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = rate;
+  }, [rate, file]);
+
   if (!file && !embed) return null;
   return (
-    <div className={FRAME} style={{ paddingTop: '56.25%' }} onContextMenu={(e) => e.preventDefault()}>
-      {embed
-        ? <iframe src={embed} title="Video" loading="lazy" className={FILL} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-        : <video src={file} poster={poster || undefined} controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsInline className={FILL} />}
+    <div>
+      <div className={FRAME} style={{ paddingTop: '56.25%' }} onContextMenu={(e) => e.preventDefault()}>
+        {embed
+          ? <iframe src={embed} title="Video" loading="lazy" className={FILL} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
+          : <video
+              ref={videoRef}
+              src={file}
+              poster={poster || undefined}
+              controls
+              controlsList="nodownload"
+              disablePictureInPicture
+              playsInline
+              onLoadedMetadata={() => { if (videoRef.current) videoRef.current.playbackRate = rate; }}
+              className={FILL} />}
+      </div>
+      {!embed && <PlaybackSpeed value={rate} onChange={setRate} />}
     </div>
   );
 }
