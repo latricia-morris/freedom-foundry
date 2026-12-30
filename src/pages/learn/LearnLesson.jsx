@@ -79,7 +79,7 @@ export default function LearnLesson() {
               <ListenBlock src={audioSrc} transcript={lesson.transcript} references={lesson.module_references} />
             )}
             {(lesson.body || lesson.module_recommended) && (
-              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
                 <div className="order-2 min-w-0 lg:order-1">
                   {lesson.body && <SummaryMarkdown content={lesson.body} />}
                 </div>

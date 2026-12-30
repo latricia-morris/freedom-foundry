@@ -18,7 +18,7 @@ const components = {
   ),
   // Covers keep their own proportions: no frame, no fill color, rounded corners only.
   img: ({ node, ...props }) => (
-    <img loading="lazy" decoding="async" className="h-24 w-auto max-w-[45%] flex-none rounded-lg object-contain" {...props} />
+    <img loading="lazy" decoding="async" className="max-h-40 w-auto max-w-[55%] flex-none rounded-lg object-contain" {...props} />
   ),
 };
 
