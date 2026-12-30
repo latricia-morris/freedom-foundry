@@ -1,3 +1,5 @@
+import { MODULE_WORKBOOKS_ADVANCED } from './moduleWorkbooksAdvanced';
+
 // The Command the Room workbook, one set of exercises per module.
 // Titles and instructions are the author's own words. Nothing here is generated.
 export const MODULE_WORKBOOKS = {
@@ -134,6 +136,7 @@ export const MODULE_WORKBOOKS = {
     },
     { id: 'said-out-loud', kind: 'check', field: 'm6.saidOutLoud', title: 'I said it out loud.', note: true },
   ],
+  ...MODULE_WORKBOOKS_ADVANCED,
 };
 
 /** The module number a title starts with, e.g. "Module 3: Finding Your Footing" is 3. */

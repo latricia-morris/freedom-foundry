@@ -3,7 +3,7 @@ import { Mic } from 'lucide-react';
 import useDictation from '@/hooks/useDictation';
 
 /** A long answer, with a speak control for anyone who would rather talk it out. */
-export default function LongText({ id, label, value, onChange, rows = 5 }) {
+export default function LongText({ id, label, value, onChange, rows = 5, placeholder }) {
   const valueRef = useRef(value);
   useEffect(() => { valueRef.current = value; }, [value]);
   const { supported, listening, toggle } = useDictation((text) => {
@@ -33,6 +33,7 @@ export default function LongText({ id, label, value, onChange, rows = 5 }) {
         id={id}
         rows={rows}
         className="admin-input min-h-24 resize-y"
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

@@ -43,6 +43,7 @@ export default function LearnLesson() {
   const next = all[idx + 1];
   const go = (l) => navigate(`/learn/${offeringId}/${l.id}`);
   const audioSrc = lesson.audio.src || lesson.audio.url;
+  const moduleOneId = outline.groups.find((g) => /module\s*1\b/i.test(g.title || ''))?.id || '';
 
   const toggleComplete = async () => {
     const completed = !lesson.completed;
@@ -86,6 +87,7 @@ export default function LearnLesson() {
             moduleId={lesson.module_id}
             moduleTitle={lesson.module_title}
             offeringTitle={outline.offering.title}
+            moduleOneId={moduleOneId}
           />
         )}
         <EmbedBlock code={lesson.embed_code} />

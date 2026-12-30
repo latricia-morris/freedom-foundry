@@ -7,7 +7,7 @@ import { learnApi } from '@/lib/learn';
  * A module's workbook. Answers save as they are typed, one private record per
  * member per module, and stay editable when the page is opened again.
  */
-export default function ModuleWorkbook({ offeringId, moduleId, moduleTitle, offeringTitle }) {
+export default function ModuleWorkbook({ offeringId, moduleId, moduleTitle, offeringTitle, moduleOneId }) {
   const enabled = /command the room/i.test(offeringTitle || '');
   const exercises = enabled ? MODULE_WORKBOOKS[moduleNumber(moduleTitle)] : null;
   const [answers, setAnswers] = useState(null);
@@ -29,6 +29,19 @@ export default function ModuleWorkbook({ offeringId, moduleId, moduleTitle, offe
       .catch(() => { if (current) setAnswers({}); });
     return () => { current = false; };
   }, [offeringId, moduleId, exercises]);
+
+  // Module 7's story finder shows the member's own Module 1 wins to add from.
+  const needsWins = !!exercises && exercises.some((ex) => ex.showWins);
+  const [wins, setWins] = useState([]);
+  useEffect(() => {
+    if (!needsWins || !moduleOneId) return;
+    learnApi('moduleWorkbook', { offering_id: offeringId, module_id: moduleOneId })
+      .then((res) => {
+        const saved = res?.answers || {};
+        setWins(['m1.win1', 'm1.win2', 'm1.win3'].map((key) => saved[key]).filter(Boolean));
+      })
+      .catch(() => setWins([]));
+  }, [needsWins, moduleOneId, offeringId]);
 
   const save = () => {
     pendingRef.current = false;
@@ -71,7 +84,7 @@ export default function ModuleWorkbook({ offeringId, moduleId, moduleTitle, offe
       ) : (
         <div className="mt-6 space-y-6">
           {exercises.map((exercise) => (
-            <Exercise key={exercise.id} exercise={exercise} answers={answers} onChange={change} />
+            <Exercise key={exercise.id} exercise={exercise} answers={answers} onChange={change} wins={wins} />
           ))}
         </div>
       )}
