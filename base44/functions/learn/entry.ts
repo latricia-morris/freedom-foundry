@@ -175,7 +175,8 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({
         lesson: {
           id: lesson.id, title: lesson.title, subtitle: lesson.subtitle || '', body: lesson.body || '',
-          transcript: lesson.transcript || '', coming_soon: !!lesson.coming_soon,
+          transcript: [lesson.transcript, lesson.transcript_part2].filter(Boolean).join('\n\n'),
+          coming_soon: !!lesson.coming_soon,
           status: lesson.status, module_title: mod?.title || '', module_id: lesson.module_id || '',
           video: await media(lesson.video_url, lesson.video_file_uri),
           audio: await media(lesson.audio_url, lesson.audio_file_uri),

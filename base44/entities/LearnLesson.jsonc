@@ -21,6 +21,10 @@
       "type": "string",
       "description": "The spoken lesson word for word, shown under the audio player"
     },
+    "transcript_part2": {
+      "type": "string",
+      "description": "The rest of a transcript too long for one field; shown directly after the transcript"
+    },
     "coming_soon": {
       "type": "boolean",
       "default": false,
