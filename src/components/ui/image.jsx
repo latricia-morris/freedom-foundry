@@ -39,6 +39,10 @@ function parseWixMediaUrl(src) {
 
 const clampDim = (n) => Math.min(Math.max(Math.round(n), 1), MAX_DIMENSION)
 const clamp01 = (n) => Math.min(1, Math.max(0, n))
+// AVIF files are displayed as uploaded: the media transform refuses to
+// re-encode an AVIF source, so a transformed URL fails. Browsers decode AVIF
+// themselves.
+const isAvif = (filename) => /\.avif$/i.test(filename || "")
 
 /**
  * Builds a Wix Media transform URL:
@@ -166,6 +170,29 @@ const ResponsiveImage = React.forwardRef(
 ResponsiveImage.displayName = "ResponsiveImage"
 
 /**
+ * An AVIF image served from the original file, inside the same wrapper a
+ * transformed image uses so its box, crop and aspect ratio are unchanged.
+ */
+const AvifImage = React.forwardRef(
+  ({ src, fittingType, aspectRatio, className, style, ...props }, ref) => (
+    <ImageWrapper aspectRatio={aspectRatio} className={className} style={style}>
+      <img
+        ref={ref}
+        src={src}
+        loading="lazy"
+        decoding="async"
+        className={cn(
+          "w-full h-full inset-0 absolute",
+          fittingType === "fit" ? "object-contain" : "object-cover"
+        )}
+        {...props}
+      />
+    </ImageWrapper>
+  )
+)
+AvifImage.displayName = "AvifImage"
+
+/**
  * Image with built-in Wix Media Platform support: URLs on media.base44.com /
  * static.wixstatic.com are served resized to the rendered container (per
  * device pixel ratio) and re-encoded to WebP; `fittingType="fill"` crops
@@ -224,6 +251,18 @@ const Image = React.forwardRef(
     // the wrapper's aspect-ratio before the image loads.
     const aspectRatio =
       originWidth && originHeight ? `${originWidth} / ${originHeight}` : undefined
+
+    if (isAvif(parsed.filename)) {
+      return (
+        <AvifImage
+          ref={ref}
+          src={imgSrc}
+          fittingType={fittingType}
+          aspectRatio={aspectRatio}
+          {...imageProps}
+        />
+      )
+    }
 
     return (
       <ResponsiveImage

@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, FileImage, Download } from 'lucide-react';
 
-const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'svg'];
 
 export function getExtension(url) {
   if (!url) return '';
