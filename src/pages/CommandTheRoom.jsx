@@ -35,7 +35,7 @@ export default function CommandTheRoom() {
         </p>
         {offering && <HeroVideo url={offering.sales_video_url} canEdit={canEdit} />}
         <div className="mt-8 flex min-h-14 justify-center">
-          {offering && <BuyButton offering={offering} label="Get Command the Room" scrollTo="price" />}
+          {offering && <BuyButton offering={offering} label="Get Command the Room" />}
         </div>
         {offering && <PricePromise offering={offering} />}
       </section>

@@ -285,7 +285,11 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'checkout') {
-      if (access) return Response.json({ has_access: true });
+      // Only a real purchase blocks a second one. Staff and free access still
+      // reach Stripe, so the live checkout can be tested from any account.
+      const owned = rows(await db.LearnEntitlement.filter({ offering_id, user_id: user.id, status: 'active' }, '-created_date', 20))
+        .some((e) => e.source === 'purchase');
+      if (owned) return Response.json({ has_access: true });
       // The price charged is decided here, at checkout, not by whatever the page showed.
       const amount = effectivePrice(offering);
       if (offering.status !== 'published' || !isPaid(offering) || amount < 50 || !offering.stripe_product_id) {
@@ -294,7 +298,8 @@ export default async function (req: Request): Promise<Response> {
       const origin = req.headers.get('X-Base44-App-Url');
       if (!origin) return Response.json({ error: 'Checkout is unavailable right now.' }, { status: 500 });
       const base = origin.replace(/\/$/, '');
-      const stripe = new Stripe(secrets.get('STRIPE_SECRET_KEY'));
+      // The account uses Managed Payments, which needs a current API version.
+      const stripe = new Stripe(secrets.get('STRIPE_SECRET_KEY'), { apiVersion: '2025-10-29.clover' as any });
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         line_items: [{
