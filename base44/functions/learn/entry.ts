@@ -183,6 +183,7 @@ export default async function (req: Request): Promise<Response> {
           poster: lesson.thumbnail_url || '',
           embed_code: lesson.embed_code || '',
           resources: await resources(lesson.resources),
+          module_references: mod?.references || '',
           module_resources: mod ? await resources(mod.resources) : [],
           worksheet: questions.length ? { ...lesson.worksheet, questions } : null,
           answers: rows(saved)[0]?.answers || {},

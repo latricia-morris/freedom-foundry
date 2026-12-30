@@ -15,9 +15,12 @@ export default function ModuleForm({ module, saving, onSave, onDelete }) {
         <Field label="Status"><StatusSelect value={d.status} onChange={(status) => set({ status })} /></Field>
       </div>
       <Field label="Description"><textarea className="admin-input min-h-20" value={d.description || ''} onChange={(e) => set({ description: e.target.value })} /></Field>
+      <Field label="References" hint="Sources shown as a collapsed Sources list under the lesson transcript. Write them as a Markdown list.">
+        <textarea className="admin-input min-h-32 leading-relaxed" value={d.references || ''} onChange={(e) => set({ references: e.target.value })} />
+      </Field>
       <ResourcesEditor label="Resources (shown on every lesson in this module)" items={d.resources} onChange={(resources) => set({ resources })} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        <button type="button" disabled={saving || !d.title?.trim()} onClick={() => onSave({ title: d.title.trim(), description: d.description || '', status: d.status, resources: d.resources || [] })}
+        <button type="button" disabled={saving || !d.title?.trim()} onClick={() => onSave({ title: d.title.trim(), description: d.description || '', references: d.references || '', status: d.status, resources: d.resources || [] })}
           className="btn-forge inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-xs font-semibold uppercase tracking-widest disabled:opacity-50">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
         </button>

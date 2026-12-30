@@ -11,6 +11,10 @@
     "description": {
       "type": "string"
     },
+    "references": {
+      "type": "string",
+      "description": "Sources for this module, written as raw Markdown and shown under the lesson transcript"
+    },
     "resources": {
       "type": "array",
       "items": {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown, FileDown, Headphones, Link2 } from 'lucide-react';
 import { embedSrc, videoEmbedUrl } from '@/lib/learn';
+import SummaryMarkdown from '@/components/learn/SummaryMarkdown';
 
 const FRAME = 'relative w-full overflow-hidden rounded-xl border border-border bg-background';
 const FILL = 'absolute inset-0 h-full w-full border-0';
@@ -20,13 +21,15 @@ export function VideoBlock({ video, poster }) {
 }
 
 /**
- * The lesson audio and its transcript, in one card. The player offers no
- * download and no right-click save; the transcript stays collapsed until asked
- * for. Renders nothing when there is neither audio nor transcript.
+ * The lesson audio, its transcript and the module's sources, in one card. The
+ * player offers no download and no right-click save; the transcript and the
+ * sources each stay collapsed until asked for. Renders nothing when there is
+ * neither audio, transcript nor sources.
  */
-export function ListenBlock({ src, transcript }) {
+export function ListenBlock({ src, transcript, references }) {
   const paragraphs = (transcript || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  if (!src && !paragraphs.length) return null;
+  const above = !!src || paragraphs.length > 0;
+  if (!above && !references) return null;
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 font-heading text-lg font-medium text-foreground">
@@ -53,6 +56,17 @@ export function ListenBlock({ src, transcript }) {
           </summary>
           <div className="mt-4 max-w-prose space-y-4 font-body text-[15px] leading-[1.8] text-muted-foreground">
             {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </details>
+      )}
+      {references && (
+        <details className={`group ${above ? 'mt-4 border-t border-border pt-4' : ''}`}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+            Sources
+            <ChevronDown className="h-4 w-4 flex-shrink-0 text-primary transition-transform group-open:rotate-180" strokeWidth={1.5} />
+          </summary>
+          <div className="mt-4">
+            <SummaryMarkdown content={references} />
           </div>
         </details>
       )}

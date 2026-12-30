@@ -74,7 +74,9 @@ export default function LearnLesson() {
         ) : (
           <>
             <VideoBlock video={lesson.video} poster={lesson.poster} />
-            {(audioSrc || lesson.transcript) && <ListenBlock src={audioSrc} transcript={lesson.transcript} />}
+            {(audioSrc || lesson.transcript || lesson.module_references) && (
+              <ListenBlock src={audioSrc} transcript={lesson.transcript} references={lesson.module_references} />
+            )}
             {lesson.body && <SummaryMarkdown content={lesson.body} />}
           </>
         )}
