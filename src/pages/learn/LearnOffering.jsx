@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Image } from '@/components/ui/image';
-import Outline from '@/components/learn/Outline';
 import AccessButton from '@/components/learn/AccessButton';
 import { EmbedBlock, ResourceList, VideoBlock } from '@/components/learn/MediaBlocks';
 import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
@@ -86,19 +85,11 @@ export default function LearnOffering() {
         )}
       </header>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-10">
-          {o.description && <p className="whitespace-pre-line text-lg leading-relaxed text-muted-foreground">{o.description}</p>}
-          <VideoBlock video={o.video} poster={o.thumbnail_url} />
-          <EmbedBlock code={o.embed_code} />
-          <ResourceList title={{ book: 'Book resources', resource: 'Downloads' }[o.kind] || 'Course resources'} items={o.resources} />
-        </div>
-        {groups.length > 0 && (
-          <aside>
-            <p className="mb-5 text-[10px] uppercase tracking-[0.3em] text-muted-foreground">{o.kind === 'book' ? 'Chapters' : 'Curriculum'}</p>
-            <Outline offeringId={o.id} groups={groups} hasAccess={o.has_access} />
-          </aside>
-        )}
+      <div className="mt-14 max-w-3xl space-y-10">
+        {o.description && <p className="whitespace-pre-line text-lg leading-relaxed text-muted-foreground">{o.description}</p>}
+        <VideoBlock video={o.video} poster={o.thumbnail_url} />
+        <EmbedBlock code={o.embed_code} />
+        <ResourceList title={{ book: 'Book resources', resource: 'Downloads' }[o.kind] || 'Course resources'} items={o.resources} />
       </div>
     </div>
   );
