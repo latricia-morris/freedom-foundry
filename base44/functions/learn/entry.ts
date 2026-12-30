@@ -20,6 +20,7 @@ export default async function (req: Request): Promise<Response> {
       price_cents: effectivePrice(o), regular_price_cents: o.price_cents || 0,
       launch_price_cents: o.launch_price_cents || 0, launch_ends_at: o.launch_ends_at || '',
       thumbnail_url: o.thumbnail_url || '',
+      sales_video_url: o.sales_video_url || '', portal_preview_url: o.portal_preview_url || '',
       guarantee: {
         enabled: !!o.guarantee_enabled,
         days: o.guarantee_days || 30,
@@ -33,7 +34,18 @@ export default async function (req: Request): Promise<Response> {
       if (!slug) return Response.json({ error: 'slug is required' }, { status: 400 });
       const found = rows(await db.LearnOffering.filter({ public_slug: slug, status: 'published' }, '-created_date', 1));
       if (!found[0]) return Response.json({ error: 'Not found' }, { status: 404 });
-      return Response.json({ offering: publicCard(found[0]) });
+      // Only the owner sees the empty slots for media that has not been added yet.
+      const viewer = await base44.auth.me().catch(() => null);
+      const quotes = rows(await db.LearnTestimonial.filter({ offering_id: found[0].id }, 'sort_order', 100))
+        .filter((t) => (t.quote || '').trim())
+        .map((t) => ({
+          id: t.id, quote: t.quote, name: t.name || '', photo_url: t.photo_url || '',
+          video_url: t.video_url || '', free_access: !!t.free_access,
+        }));
+      return Response.json({
+        offering: { ...publicCard(found[0]), can_edit: viewer?.role === 'admin' },
+        testimonials: quotes,
+      });
     }
 
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));

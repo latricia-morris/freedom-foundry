@@ -4,6 +4,7 @@ import { Field, GHOST, StatusSelect } from '@/components/admin/learn/fields';
 import { ImageField, MediaField, mediaPatch, mediaValue } from '@/components/admin/learn/MediaFields';
 import ResourcesEditor from '@/components/admin/learn/ResourcesEditor';
 import { GuaranteeFields, LaunchPriceFields } from '@/components/admin/learn/GuaranteeFields';
+import TestimonialsEditor from '@/components/admin/learn/TestimonialsEditor';
 
 /** Course or book details, status and pricing. Saving also updates the product in Stripe. */
 export default function OfferingForm({ offering, saving, onSave, onRemove }) {
@@ -27,6 +28,8 @@ export default function OfferingForm({ offering, saving, onSave, onRemove }) {
     guarantee_exercise_count: d.guarantee_exercise_count || 0,
     guarantee_workthrough_days: d.guarantee_workthrough_days || 5,
     refund_contact_email: (d.refund_contact_email || '').trim(),
+    sales_video_url: (d.sales_video_url || '').trim(),
+    portal_preview_url: d.portal_preview_url || '',
   });
 
   return (
@@ -71,10 +74,16 @@ export default function OfferingForm({ offering, saving, onSave, onRemove }) {
 
       <ImageField value={d.thumbnail_url} onChange={(thumbnail_url) => set({ thumbnail_url })} />
       <MediaField label="Intro video" accept="video/*" placeholder="YouTube, Vimeo or video file link" value={mediaValue(d, 'video')} onChange={(v) => set(mediaPatch('video', v))} />
+      <Field label="Sales page video" hint="The video at the top of the public sales page. A Bunny, YouTube or Vimeo link.">
+        <input className="admin-input" placeholder="https://player.mediadelivery.net/embed/..." value={d.sales_video_url || ''} onChange={(e) => set({ sales_video_url: e.target.value })} />
+      </Field>
+      <ImageField label="Course portal screenshot" value={d.portal_preview_url} onChange={(portal_preview_url) => set({ portal_preview_url })} />
       <ResourcesEditor items={d.resources} onChange={(resources) => set({ resources })} />
       <Field label="Embed code" hint="Paste an embed snippet or an https link. It shows to members who have access.">
         <textarea className="admin-input min-h-20 font-mono text-xs" value={d.embed_code || ''} onChange={(e) => set({ embed_code: e.target.value })} />
       </Field>
+
+      <TestimonialsEditor offeringId={d.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         <button type="button" onClick={submit} disabled={saving || !d.title?.trim() || priceInvalid} className="btn-forge inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-xs font-semibold uppercase tracking-widest disabled:opacity-50">

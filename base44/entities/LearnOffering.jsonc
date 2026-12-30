@@ -40,6 +40,14 @@
       "type": "string",
       "description": "Public address of this course's sales page, e.g. command-the-room for /command-the-room"
     },
+    "sales_video_url": {
+      "type": "string",
+      "description": "The video at the top of the public sales page, as a Bunny, YouTube or Vimeo link"
+    },
+    "portal_preview_url": {
+      "type": "string",
+      "description": "A screenshot of the course portal, shown under What you get on the sales page"
+    },
     "vault_item_id": {
       "type": "string",
       "description": "The Vault item this was migrated from"
