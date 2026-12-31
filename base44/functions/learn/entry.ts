@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import Stripe from 'npm:stripe@17.0.0';
 import { secrets } from 'base44:runtime';
-import { effectivePrice, getOrNull, hasAccess, isPaid, rows } from '../../shared/learn.ts';
+import { claimGifts, effectivePrice, getOrNull, hasAccess, isPaid, rows } from '../../shared/learn.ts';
 
 // Learner API for the Academy. Course and book content is only ever read here,
 // after the signed-in member's access has been checked.
@@ -50,6 +50,8 @@ export default async function (req: Request): Promise<Response> {
 
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // A gift held for this address turns into access on first sign-in.
+    await claimGifts(db, user);
     const admin = user.role === 'admin';
     const live = (r) => (admin ? r.status !== 'archived' : r.status === 'published');
 

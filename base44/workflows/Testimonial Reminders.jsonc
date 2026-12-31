@@ -1,0 +1,47 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "testimonial_reminders",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_due_reminders": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "testimonials",
+            "args": {
+              "action": "runReminders"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send due reminders",
+            "description": "Skips anyone who already reviewed"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Each morning, sends the testimonial reminder to members whose course or service window has opened, once per member per item, and never to someone who already left one.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Testimonial Reminders"
+}

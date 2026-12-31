@@ -1,0 +1,123 @@
+{
+  "name": "Testimonial",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The member who wrote it"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "The name shown publicly"
+    },
+    "title_business": {
+      "type": "string",
+      "description": "Optional title or business shown under the name"
+    },
+    "headshot_url": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "description": "1 to 5 stars"
+    },
+    "text": {
+      "type": "string"
+    },
+    "original_text": {
+      "type": "string",
+      "description": "The words as the member first wrote them, kept when the text is edited"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "course",
+        "service"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "item_id": {
+      "type": "string"
+    },
+    "item_title": {
+      "type": "string"
+    },
+    "public_permission": {
+      "type": "boolean",
+      "default": false,
+      "description": "The member gave permission to display this publicly with their name"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending"
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "admin_note": {
+      "type": "string"
+    },
+    "submitted_at": {
+      "type": "string"
+    },
+    "edited_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "item_type",
+    "item_id",
+    "rating",
+    "text"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "approved"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

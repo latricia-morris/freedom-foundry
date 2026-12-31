@@ -20,6 +20,37 @@ export function effectivePrice(o) {
   return launch > 0 && launch < regular && Number.isFinite(ends) && Date.now() < ends ? launch : regular;
 }
 
+/**
+ * A gift waiting on an email becomes real access the moment that person signs
+ * in. Matching is by email only: a different address is a different person.
+ */
+export async function claimGifts(db, user) {
+  const email = (user?.email || '').toLowerCase().trim();
+  if (!email) return 0;
+  const waiting = rows(await db.GiftEnrollment.filter({ email, status: 'pending' }, '-created_date', 50));
+  let claimed = 0;
+  for (const gift of waiting) {
+    const owned = rows(await db.LearnEntitlement.filter({ offering_id: gift.offering_id, user_id: user.id }, '-created_date', 1));
+    if (!owned.length) {
+      await db.LearnEntitlement.create({
+        offering_id: gift.offering_id,
+        user_id: user.id,
+        user_email: user.email,
+        status: 'active',
+        source: 'gift',
+        amount_paid_cents: 0,
+        paid_at: new Date().toISOString(),
+        gift_batch: gift.batch || '',
+      });
+      claimed += 1;
+    }
+    await db.GiftEnrollment.update(gift.id, {
+      status: 'claimed', user_id: user.id, claimed_at: new Date().toISOString(),
+    });
+  }
+  return claimed;
+}
+
 /** Admins always have access; everyone else needs an active entitlement. */
 export async function hasAccess(db, user, offeringId) {
   if (user.role === 'admin') return true;

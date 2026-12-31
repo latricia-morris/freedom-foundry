@@ -32,12 +32,14 @@
       "enum": [
         "free",
         "purchase",
-        "admin"
+        "admin",
+        "gift"
       ],
       "enumColors": [
         "gray",
         "green",
-        "blue"
+        "blue",
+        "purple"
       ],
       "default": "free"
     },
@@ -55,6 +57,10 @@
     },
     "paid_at": {
       "type": "string"
+    },
+    "gift_batch": {
+      "type": "string",
+      "description": "The gift run that granted this, e.g. command-the-room-webinar"
     }
   },
   "required": [

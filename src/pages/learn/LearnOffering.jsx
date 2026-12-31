@@ -8,6 +8,7 @@ import { LearnMissing, LearnSpinner } from '@/components/learn/LearnState';
 import { kindLabel, learnApi } from '@/lib/learn';
 import PriceBlock from '@/components/learn/PriceBlock';
 import HowGuaranteeWorks from '@/components/learn/HowGuaranteeWorks';
+import TestimonialSection from '@/components/testimonials/TestimonialSection';
 
 /** A course or book: what it is, what is inside, and the way in. */
 export default function LearnOffering() {
@@ -90,6 +91,10 @@ export default function LearnOffering() {
         <VideoBlock video={o.video} poster={o.thumbnail_url} />
         <EmbedBlock code={o.embed_code} />
         <ResourceList title={{ book: 'Book resources', resource: 'Downloads' }[o.kind] || 'Course resources'} items={o.resources} />
+      </div>
+
+      <div className="mt-14">
+        <TestimonialSection itemType="course" itemId={o.id} canReview={o.has_access} />
       </div>
     </div>
   );

@@ -1,0 +1,75 @@
+{
+  "name": "TestimonialReminder",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "description": "What this reminder run is for, shown in admin"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "course",
+        "service"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "course"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "One course, or blank for every course this member owns"
+    },
+    "delay_days": {
+      "type": "number",
+      "default": 7,
+      "description": "Days after the enrollment before the reminder goes out"
+    },
+    "review_template_name": {
+      "type": "string",
+      "default": "TestimonialReminder"
+    },
+    "nudge_template_name": {
+      "type": "string",
+      "default": "TestimonialReminderNudge"
+    },
+    "subject": {
+      "type": "string",
+      "default": "Quick favor, if you've got a minute."
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_run_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "label"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

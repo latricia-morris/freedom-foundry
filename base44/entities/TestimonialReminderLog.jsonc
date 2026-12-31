@@ -1,0 +1,71 @@
+{
+  "name": "TestimonialReminderLog",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "course",
+        "service"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "course"
+    },
+    "item_id": {
+      "type": "string"
+    },
+    "item_title": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string",
+      "enum": [
+        "review",
+        "nudge"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "default": "review"
+    },
+    "sent_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "item_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

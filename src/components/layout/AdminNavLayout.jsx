@@ -52,6 +52,7 @@ const NAV_SECTIONS = [
     items: [
       { name: 'Member Platform', path: '/admin', end: true },
       { name: 'Courses & Books', path: '/admin/learn' },
+      { name: 'Testimonials', path: '/admin/testimonials', badge: 'testimonials' },
       { name: 'Agency Build', path: '/admin/agency/agency-build' },
       { name: 'Resource Library', path: '/resource-library' },
       { name: 'Audit Logs', path: '/audit-logs' },
@@ -94,6 +95,27 @@ function RequestsBadge() {
   );
 }
 
+/** Live count of testimonials waiting for a decision. */
+function TestimonialsBadge() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = () => base44.entities.Testimonial
+      .count({ status: 'pending' })
+      .then((value) => { if (active) setCount(Number(value?.count ?? value) || 0); })
+      .catch(() => {});
+    load();
+    const unsubscribe = base44.entities.Testimonial.subscribe(load);
+    return () => { active = false; if (unsubscribe) unsubscribe(); };
+  }, []);
+  if (!count) return null;
+  return (
+    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">
+      {count}
+    </span>
+  );
+}
+
 const COLLAPSE_KEY = 'ff-admin-nav-collapsed';
 
 function SectionNav() {
@@ -117,6 +139,7 @@ function SectionNav() {
             >
               <span className="flex-1">{item.name}</span>
               {item.badge === 'requests' ? <RequestsBadge /> : null}
+              {item.badge === 'testimonials' ? <TestimonialsBadge /> : null}
             </NavLink>
           ))}
         </div>

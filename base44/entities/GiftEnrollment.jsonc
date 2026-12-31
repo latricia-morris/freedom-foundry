@@ -1,0 +1,77 @@
+{
+  "name": "GiftEnrollment",
+  "type": "object",
+  "properties": {
+    "offering_id": {
+      "type": "string"
+    },
+    "offering_title": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "description": "The address the gift belongs to, always lower case"
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "batch": {
+      "type": "string",
+      "description": "Which gift run this came from, e.g. command-the-room-webinar"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "claimed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "pending"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "Set once the gift is matched to a real account by email"
+    },
+    "claimed_at": {
+      "type": "string"
+    },
+    "email_sent_at": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "offering_id",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
