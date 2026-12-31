@@ -4,28 +4,46 @@
     <mj-preview>We had a snag with the webinar link, so I fixed it the right way. The full course is already in your account, free.</mj-preview>
     <mj-attributes>
       <mj-all font-family="Urbanist, Helvetica, Arial, sans-serif" />
-      <mj-text color="#ffffff" font-size="15px" line-height="1.7" padding="0" />
-      <mj-button background-color="#d5a06a" color="#000000" border-radius="8px" font-weight="700" inner-padding="15px 30px" align="left" />
+      <mj-text color="#c7cad1" font-size="15px" line-height="1.7" padding="0" />
+      <mj-button background-color="#e2662c" color="#ffffff" border-radius="8px" font-family="Urbanist, Helvetica, Arial, sans-serif" font-size="14px" font-weight="700" letter-spacing="1px" inner-padding="15px 30px" align="left" />
     </mj-attributes>
+    <mj-style>
+      .btn-fire a {
+        background: linear-gradient(135deg, #e2662c 0%, #9f1f28 100%) !important;
+        color: #ffffff !important;
+      }
+      .headline { font-family: "Cormorant Garamond", Georgia, serif !important; }
+    </mj-style>
   </mj-head>
-  <mj-body background-color="#050506">
-    <mj-section background-color="#d5a06a" padding="22px 32px">
+
+  <mj-body background-color="#0c0d10">
+    <!-- Header band: app surface with border, logo lockup -->
+    <mj-section background-color="#14161a" border-bottom="1px solid #27292f" padding="24px 32px">
       <mj-column>
-        <mj-image src="https://media.base44.com/images/public/6a6982f0647238bf2b5d67bf/53ee583cf_logo.png" alt="Freedom Foundry" width="96px" align="left" />
-        <mj-text color="#000000" font-size="11px" letter-spacing="3px" padding-top="10px" font-weight="700">FREEDOM FOUNDRY</mj-text>
+        <mj-image src="https://media.base44.com/images/public/6a6982f0647238bf2b5d67bf/53ee583cf_logo.png" alt="Freedom Foundry" width="92px" align="left" />
+        <mj-text color="#f0f2f4" font-size="11px" letter-spacing="4px" padding-top="12px" font-weight="700">FREEDOM FOUNDRY</mj-text>
       </mj-column>
     </mj-section>
 
-    <mj-section padding="40px 32px 0">
+    <!-- Signature fire gradient rule -->
+    <mj-raw>
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">
+        <tr>
+          <td bgcolor="#e2662c" style="height:3px;line-height:3px;font-size:0;background:linear-gradient(135deg,#e2662c 0%,#9f1f28 100%);">&nbsp;</td>
+        </tr>
+      </table>
+    </mj-raw>
+
+    <mj-section padding="44px 32px 0">
       <mj-column>
-        <mj-text font-family="Cormorant Garamond, Georgia, serif" font-size="34px" line-height="1.15" padding="0">
+        <mj-text css-class="headline" color="#f0f2f4" font-size="36px" line-height="1.15" padding="0">
           Your Command the Room course is ready.
         </mj-text>
-        <mj-text color="#d5a06a" font-size="18px" padding-top="8px">And it is on me.</mj-text>
+        <mj-text color="#e26e3c" font-size="17px" font-weight="600" padding-top="10px">And it is on me.</mj-text>
       </mj-column>
     </mj-section>
 
-    <mj-section padding="28px 32px 0">
+    <mj-section padding="26px 32px 0">
       <mj-column>
         <mj-text>We had a snag with the webinar link, so I fixed it the right way.</mj-text>
         <mj-text padding-top="16px">
@@ -40,40 +58,39 @@
       </mj-column>
     </mj-section>
 
-    <mj-section padding="26px 32px 8px">
+    <mj-section padding="28px 32px 4px">
       <mj-column>
-        <mj-button href="{{course_url}}">Go to My Course</mj-button>
+        <mj-button css-class="btn-fire" href="{{course_url}}">GO TO MY COURSE</mj-button>
       </mj-column>
     </mj-section>
 
-    <mj-wrapper background-color="#0c0c0e" border="1px solid #27292f" border-radius="8px" padding="28px 32px" margin="20px 32px 0">
-      <mj-section padding="0">
-        <mj-column>
-          <mj-text font-family="Cormorant Garamond, Georgia, serif" font-size="24px" padding="0">One small ask</mj-text>
-          <mj-text padding-top="10px" color="#d5d5d5">
-            If it helps you, I would really appreciate a short testimonial about what you found inside. Totally optional.
-          </mj-text>
-          <mj-button href="{{testimonial_url}}" background-color="transparent" color="#d5a06a" border="1px solid #d5a06a" border-radius="8px" inner-padding="12px 24px" padding-top="18px">
-            Share a Testimonial
-          </mj-button>
-        </mj-column>
-      </mj-section>
-    </mj-wrapper>
-
-    <mj-section padding="32px 32px 40px">
-      <mj-column>
-        <mj-text padding-top="8px">Talk soon,</mj-text>
-        <mj-text color="#d5a06a" padding-top="12px" font-size="16px">
-          LaTricia Morris<br />
-          <span style="color:#ffffff;font-size:13px;">The Brand Revivalist&reg;</span>
+    <!-- One small ask: app card surface, border, 12px radius -->
+    <mj-section padding="28px 32px 0">
+      <mj-column background-color="#14161a" border="1px solid #27292f" border-radius="12px" padding="28px 26px">
+        <mj-text css-class="headline" color="#f0f2f4" font-size="24px" padding="0">One small ask</mj-text>
+        <mj-text padding-top="10px" color="#c7cad1">
+          If it helps you, I would really appreciate a short testimonial about what you found inside. Totally optional.
         </mj-text>
+        <mj-button href="{{testimonial_url}}" background-color="transparent" color="#e26e3c" border="1px solid #27292f" border-radius="8px" inner-padding="13px 26px" padding-top="18px" font-size="13px">
+          SHARE A TESTIMONIAL
+        </mj-button>
       </mj-column>
     </mj-section>
 
-    <mj-section padding="18px 32px 36px">
+    <mj-section padding="32px 32px 0">
       <mj-column>
-        <mj-divider border-color="#27292f" padding="0 0 16px" />
-        <mj-text color="#8a8a8f" font-size="12px" line-height="1.6">
+        <mj-text color="#c7cad1">Talk soon,</mj-text>
+        <mj-text padding-top="14px" font-size="16px" color="#f0f2f4" font-weight="700">
+          LaTricia Morris
+        </mj-text>
+        <mj-text padding-top="2px" font-size="13px" color="#e26e3c">The Brand Revivalist&reg;</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="28px 32px 36px">
+      <mj-column>
+        <mj-divider border-color="#27292f" border-width="1px" padding="0 0 18px" />
+        <mj-text color="#c7cad1" font-size="12px" line-height="1.6">
           Freedom Foundry by The Brand Revivalist&reg; &middot; FreedomFoundry.vip
         </mj-text>
       </mj-column>
