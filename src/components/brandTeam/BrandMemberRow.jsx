@@ -9,6 +9,7 @@ export default function BrandMemberRow({ email, role, onRole, onRemove, busy }) 
       <span className="min-w-0 flex-1 truncate text-sm text-foreground">{email}</span>
       {onRole ? (
         <select className="admin-input w-auto py-1.5 text-xs" value={role} disabled={busy} onChange={(e) => onRole(e.target.value)} aria-label={`Role for ${email}`}>
+          <option value="owner">Owner</option>
           <option value="brand_admin">Brand Admin</option>
           <option value="team_member">Team Member</option>
         </select>

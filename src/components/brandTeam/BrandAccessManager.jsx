@@ -45,19 +45,23 @@ export default function BrandAccessManager({ brandId }) {
         <select className="admin-input w-auto py-2.5 text-sm" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role">
           <option value="team_member">Team Member</option>
           <option value="brand_admin">Brand Admin</option>
+          <option value="owner">Owner</option>
         </select>
         <button type="submit" disabled={busy} className="btn-forge inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold uppercase tracking-widest disabled:opacity-50">
           <UserPlus className="h-4 w-4" /> Add
         </button>
-        <p className="w-full text-xs text-muted-foreground">Brand Admins get the full portal for this brand. Team Members see Client Workspace, Ignite OS, brand profiles, Media Kit, Guidelines and Assets only. New people receive an invite.</p>
+        <p className="w-full text-xs text-muted-foreground">The Owner holds the brand. Brand Admins get the full portal for this brand. Team Members see Client Workspace, Ignite OS, brand profiles, Media Kit, Guidelines and Assets only. Everyone added receives an email: an invite if they are new, or a note that access was added.</p>
         {error && <p className="w-full text-sm text-destructive" role="alert">{error}</p>}
         {notice && <p className="w-full text-sm text-foreground" role="status">{notice}</p>}
       </form>
       <ul className="divide-y divide-border/40">
-        {data.owners.map((o) => <BrandMemberRow key={o} email={o} role="owner" />)}
+        {data.owners.map((o) => (
+          <BrandMemberRow key={o} email={o} role="owner" busy={busy}
+            onRole={(r) => run({ action: 'setRole', email: o, role: r })} />
+        ))}
         {data.members.map((m) => (
           <BrandMemberRow key={m.id} email={m.email} role={m.role} busy={busy}
-            onRole={(r) => run({ action: 'update', membership_id: m.id, role: r })}
+            onRole={(r) => run({ action: 'setRole', email: m.email, role: r })}
             onRemove={() => run({ action: 'remove', membership_id: m.id })} />
         ))}
       </ul>
