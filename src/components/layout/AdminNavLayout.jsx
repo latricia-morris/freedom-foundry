@@ -45,6 +45,7 @@ const NAV_SECTIONS = [
       { name: 'Digital Brand Health', path: '/admin/brand-health' },
       { name: 'Channel Profiles', path: '/admin/channel-profiles' },
       { name: 'Brand Reviews', path: '/admin/brand-reviews' },
+      { name: 'SEO Keyword Tool', path: '/admin/seo-tool' },
     ],
   },
   {

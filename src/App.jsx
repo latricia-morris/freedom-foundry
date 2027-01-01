@@ -125,6 +125,7 @@ import AdminRefunds from './pages/admin/learn/AdminRefunds';
 import TestimonialsAdmin from './pages/admin/TestimonialsAdmin';
 import TestimonialFormPage from './pages/TestimonialForm';
 import AdminLearnEditor from './pages/admin/learn/AdminLearnEditor';
+import AdminSeoTool from './pages/admin/seo/AdminSeoTool';
 import CrmPipeline from './pages/admin/crm/CrmPipeline';
 import CrmTime from './pages/admin/crm/CrmTime';
 import CrmExpenses from './pages/admin/crm/CrmExpenses';
@@ -247,6 +248,7 @@ const AuthenticatedApp = () => {
             <Route path="/admin/learn" element={<AdminLearn />} />
             <Route path="/admin/learn/refunds" element={<AdminRefunds />} />
             <Route path="/admin/testimonials" element={<TestimonialsAdmin />} />
+            <Route path="/admin/seo-tool" element={<AdminSeoTool />} />
             <Route path="/admin/learn/:id" element={<AdminLearnEditor />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/users/:id" element={<AdminUserDetail />} />

@@ -1,0 +1,78 @@
+{
+  "name": "SeoReportItem",
+  "type": "object",
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "description": "The SeoReport this keyword belongs to"
+    },
+    "keyword": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "string",
+      "description": "The seed keyword this term came from"
+    },
+    "search_intent": {
+      "type": "string"
+    },
+    "volume": {
+      "type": "number"
+    },
+    "cpc": {
+      "type": "number"
+    },
+    "difficulty": {
+      "type": "number",
+      "description": "DataForSEO keyword difficulty, 0 to 100"
+    },
+    "current_rank_position": {
+      "type": "string",
+      "description": "Where the site currently ranks, blank when it does not rank"
+    },
+    "recommended_action": {
+      "type": "string"
+    },
+    "serp_features": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "dataforseo",
+        "manual"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "dataforseo"
+    }
+  },
+  "required": [
+    "report_id",
+    "keyword"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

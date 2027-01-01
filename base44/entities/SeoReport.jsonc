@@ -1,0 +1,81 @@
+{
+  "name": "SeoReport",
+  "type": "object",
+  "properties": {
+    "website": {
+      "type": "string",
+      "description": "The site this report was run on"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The seed keywords typed when the report was set up"
+    },
+    "location": {
+      "type": "string",
+      "default": "United States"
+    },
+    "language": {
+      "type": "string",
+      "default": "English"
+    },
+    "suggestions_per_seed": {
+      "type": "number",
+      "default": 25
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "running",
+        "ready",
+        "failed"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "draft"
+    },
+    "item_count": {
+      "type": "number",
+      "default": 0
+    },
+    "last_run_at": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string",
+      "description": "What went wrong on the last run, shown in the tool"
+    }
+  },
+  "required": [
+    "website"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
