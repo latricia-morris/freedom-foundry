@@ -120,7 +120,9 @@ export default async function (req: Request): Promise<Response> {
         if (!candidates.has(key)) {
           candidates.set(key, {
             keyword,
-            topic: item?.keyword_data?.keyword_info?.categories?.[0] || '',
+            topic: item?.keyword_data?.keyword_info?.categories?.[0]
+              ? String(item.keyword_data.keyword_info.categories[0])
+              : '',
             volume: item?.keyword_data?.keyword_info?.search_volume ?? null,
             cpc: item?.keyword_data?.keyword_info?.cpc ?? null,
             difficulty: item?.keyword_data?.keyword_properties?.keyword_difficulty ?? null,
@@ -139,13 +141,13 @@ export default async function (req: Request): Promise<Response> {
         const rank = ranks.get(c.keyword.toLowerCase()) || '';
         return {
           report_id,
-          keyword: c.keyword,
-          topic: c.topic || '',
-          search_intent: c.intent || '',
-          volume: c.volume ?? null,
-          cpc: c.cpc ?? null,
-          difficulty: c.difficulty ?? null,
-          current_rank_position: rank,
+          keyword: String(c.keyword),
+          topic: c.topic ? String(c.topic) : '',
+          search_intent: c.intent ? String(c.intent) : '',
+          volume: Number.isFinite(c.volume) ? c.volume : null,
+          cpc: Number.isFinite(c.cpc) ? c.cpc : null,
+          difficulty: Number.isFinite(c.difficulty) ? c.difficulty : null,
+          current_rank_position: String(rank),
           recommended_action: recommend(rank, c.difficulty),
           serp_features: '',
           source: 'dataforseo',
