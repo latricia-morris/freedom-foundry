@@ -25,6 +25,35 @@ function hasPreview(file) {
   return type.startsWith('image/') || type === 'application/pdf' || type.startsWith('application/vnd.google-apps.');
 }
 
+// Google's own editors for Docs and Sheets. These files have no downloadable
+// bytes, so they open in Google in a new tab rather than being fetched here.
+const GOOGLE_EDITORS = {
+  'application/vnd.google-apps.document': 'document',
+  'application/vnd.google-apps.spreadsheet': 'spreadsheets',
+  'application/vnd.google-apps.presentation': 'presentation',
+  'application/vnd.google-apps.form': 'forms',
+  'application/vnd.google-apps.drawing': 'drawings',
+};
+
+function googleFileUrl(file) {
+  const type = file.mimeType || '';
+  if (!type.startsWith('application/vnd.google-apps.')) return '';
+  const editor = GOOGLE_EDITORS[type];
+  return editor
+    ? `https://docs.google.com/${editor}/d/${file.id}/edit`
+    : `https://drive.google.com/file/d/${file.id}/view`;
+}
+
+function openInNewTab(url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 export default function DriveBrowser({ rootFolderId, rootFolderName = 'Brand Files', title, admin = false, onSelectFolder = null, headingOutside = false }) {
   const [stack, setStack] = useState([{ id: rootFolderId, name: rootFolderName }]);
   const [data, setData] = useState(null);
@@ -56,6 +85,13 @@ export default function DriveBrowser({ rootFolderId, rootFolderName = 'Brand Fil
 
   const openFile = async (file) => {
     if (busyId) return;
+    // Google Docs and Sheets open straight in Google, from the tap itself.
+    const googleUrl = googleFileUrl(file);
+    if (googleUrl) {
+      setError('');
+      openInNewTab(googleUrl);
+      return;
+    }
     setBusyId(file.id);
     setError('');
     try {
